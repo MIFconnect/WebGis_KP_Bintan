@@ -587,7 +587,6 @@ async function setRdtr(id){
   renderRdtrSel(); renderSwp(); renderOthers(); if (typeof renderMsk === 'function') renderMsk();
   $('dataBadge').hidden = !!c; $('dataBadge').textContent = 'Data unggahan';
   $('lampBtn').hidden = !(c && c.lampiran && c.lampiran.length);
-  if (c) try { history.replaceState(null, '', '#' + id); } catch {}
   fitCurrent();
 }
 function swpList(){
@@ -624,7 +623,7 @@ $('swpSel').onchange = e => {
   swp = e.target.value; restyle(); buildPola(); updateWpInfo(); fitCurrent();
   if (selected && swp && String(val(selected,'swp')) !== swp) $('iClose').click();
 };
-window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== curId) setRdtr(id); });
+window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (!CATALOG.some(c => c.id === id)) return; try { history.replaceState(null, '', location.pathname + location.search); } catch {} if (id !== curId) setRdtr(id); if (typeof showLanding === 'function') showLanding(false); });
 
 
 // ---------- Masukan publik ----------
@@ -843,6 +842,8 @@ setBasemap(BASEMAPS[0].id);
 renderActs();
 Store.init();
 const START_HASH = location.hash.slice(1);
+// alamat selalu bersih (tanpa #): refresh selalu kembali ke Beranda
+if (location.hash) try { history.replaceState(null, '', location.pathname + location.search); } catch {}
 { const h = START_HASH; setRdtr(CATALOG.some(c => c.id === h) ? h : CATALOG[0]?.id); }
 // ---------- Halaman depan ----------
 $('landRdtr').innerHTML = CATALOG.map(c => `<div class="rcard"><b>${esc(c.nama)}</b><small>${esc(c.wilayah || '')}</small>
@@ -875,7 +876,7 @@ function wpCard(c){
   return `<div class="wpc"><div class="wph"><span class="wptag">${esc(c.wp || 'WP')}</span><h3>${esc(c.nama.replace(/^RDTR\s+/, ''))}</h3>
    <small>${r.swp} SWP · ${r.blok} blok · ${r.desa} desa/kelurahan</small></div>
    <div class="wpb">${c.tujuan ? `<p class="tuj"><b>Tujuan:</b> ${esc(c.tujuan)}</p>` : ''}
-   <div class="tiles"><div class="tile"><b>${fmtN(r.luas)}</b><small>ha luas WP</small></div><div class="tile"><b>${r.subzona}</b><small>sub-zona</small></div><div class="tile"><b>${fmtN(r.poligon)}</b><small>poligon zona</small></div></div>
+   <div class="tiles"><div class="tile"><b>${fmtN(r.luas)}</b><small>ha luas WP</small></div><div class="tile"><b>${r.zona}</b><small>zona</small></div><div class="tile"><b>${r.subzona}</b><small>sub-zona</small></div></div>
    <div><div style="font-size:13px;margin-bottom:6px"><b>Komposisi pola ruang</b> · lindung ${fmtN(r.lindung, 1)}% · budi daya ${fmtN(r.budidaya, 1)}%</div><div class="cbar">${bar}</div><div class="clg">${lg}</div></div>
    ${r.pusat.length ? `<ul>${r.pusat.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
    <div class="wpbtn"><button class="pb b" data-open="${esc(c.id)}">Peta</button><button class="pb g" data-pzopen="${esc(c.id)}">Peraturan Zonasi</button><button class="pb y" data-open="${esc(c.id)}" data-msk="1">Beri usulan</button></div></div></div>`;

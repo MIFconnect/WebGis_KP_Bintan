@@ -64,6 +64,7 @@ window.RDTR_CATALOG=[
    "desa": 9,
    "poligon": 964,
    "subzona": 30,
+   "zona": 17,
    "lindung": 8.9,
    "budidaya": 91.1,
    "komposisi": [
@@ -262,6 +263,7 @@ window.RDTR_CATALOG=[
    "desa": 6,
    "poligon": 1125,
    "subzona": 29,
+   "zona": 16,
    "lindung": 24.2,
    "budidaya": 75.8,
    "komposisi": [
