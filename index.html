@@ -14,11 +14,9 @@
    PICTURE: peta pola ruang itu sendiri, memenuhi layar.
    COLOUR and TYPE: tinta biru tua #16324f, kertas putih, aksen koral #e4572e; Plus Jakarta Sans.
    LAYOUT: bar judul tipis, panel layer kiri 340px, peta sisanya; laci di layar sempit. */
-:root{color-scheme:light dark;
---bg:light-dark(#eef2f6,#0e1620);--card:light-dark(#ffffff,#16212e);--ink:light-dark(#16324f,#e3ecf5);
---mute:light-dark(#5b6b7d,#9fb0c2);--line:light-dark(#d6dee7,#2a3a4c);--brand:light-dark(#16324f,#7fb3e6);
---brandInk:light-dark(#ffffff,#0e1620);--accent:#e4572e;--soft:light-dark(#e8eef5,#1d2b3a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;
+--bg:#f3f6fb;--card:#ffffff;--ink:#1b2a41;--mute:#64748b;--line:#e3e8f0;--brand:#0f5a86;--brand2:#1b7fb5;
+--brandInk:#ffffff;--accent:#f59e0b;--soft:#eef3fb;--shadow:0 6px 24px rgba(27,42,65,.10);--shadowS:0 2px 10px rgba(27,42,65,.12)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -70,8 +68,8 @@ select,.txt{width:100%;min-height:40px;border:1px solid var(--line);border-radiu
 .acts button[aria-pressed=true]{background:var(--brand);color:var(--brandInk)}
 .acts button:hover:not([aria-pressed=true]){background:var(--soft)}
 .mapwrap{position:relative;min-height:0}
-#map{position:absolute;inset:0;background:light-dark(#f4f1ea,#1a232d)}
-#map.blank{background-color:light-dark(#f6f4ef,#18212b);background-image:linear-gradient(light-dark(#e7e3da,#222e3a) 1px,transparent 1px),linear-gradient(90deg,light-dark(#e7e3da,#222e3a) 1px,transparent 1px);background-size:40px 40px}
+#map{position:absolute;inset:0;background:#eef2f6}
+#map.blank{background-color:#f6f8fb;background-image:linear-gradient(#e6ebf2 1px,transparent 1px),linear-gradient(90deg,#e6ebf2 1px,transparent 1px);background-size:40px 40px}
 .search{position:absolute;top:12px;left:12px;right:70px;max-width:460px;z-index:500}
 .search form{display:flex;background:var(--card);border-radius:99px;box-shadow:0 2px 10px rgba(0,0,0,.18);overflow:hidden}
 .search input{flex:1;border:0;padding:11px 16px;background:none;font-size:16px;outline:none}
@@ -163,15 +161,139 @@ table.tb{border-collapse:collapse;width:100%;font-size:14px}table.tb th,table.tb
 .blk-lbl span{display:inline-block;transform:translate(-50%,-50%);font:700 11px/1.3 inherit;font-family:inherit;color:#0b1f33;background:rgba(255,255,255,.88);border:1px solid #16324f;padding:1px 6px;border-radius:4px;white-space:nowrap;pointer-events:none}
 .lowzoom .blk-lbl{display:none}
 .leaflet-pane > svg{pointer-events:none}
+/* ====== Tema terang (2026-12) ====== */
+body{background:var(--bg)}
+.app>header{background:linear-gradient(90deg,#ffffff 0%,#f3f7ff 100%);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(27,42,65,.04);padding:10px 18px;position:relative;z-index:3}
+.app>header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:linear-gradient(90deg,#0f5a86,#1b7fb5 45%,#f59e0b 75%,#22a06b)}
+.app>header h1{color:#0b3f60;font-size:18px;letter-spacing:-.01em}
+.app>header small{color:var(--mute)}
+.logo{width:34px;height:34px}
+aside{background:var(--bg);border-right:1px solid var(--line);gap:0}
+.wp{background:var(--card);margin:12px 12px 8px;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadowS);padding:12px 14px 8px}
+.wp label{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.tabs{margin:4px 12px 0;background:#e6ecf5;border-radius:12px;padding:4px;gap:4px}
+.tabs button{color:#4a5b73;opacity:1;border-radius:9px;padding:9px 2px;font-size:13.5px}
+.tabs button:hover{background:rgba(255,255,255,.6)}
+.tabs button[aria-selected=true]{background:#fff;color:var(--brand);box-shadow:0 1px 4px rgba(27,42,65,.15)}
+.pane{padding:12px 12px 24px}
+.pane>h2,.pane h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:16px 4px 8px}
+#layerList,.legend#legend,#pane-int>select,#intLegend,#acts,#mskList:not(:empty){background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadowS)}
+#layerList{padding:2px 14px}
+.lyr:last-child{border-bottom:0}
+.legend#legend,#intLegend{padding:8px}
+#mskList:not(:empty){padding:4px 10px 10px}
+.drop{background:var(--card);border-color:#c9d6ea;border-radius:14px}
+.btn{border-radius:10px;border-color:var(--line);background:#fff;box-shadow:0 1px 2px rgba(27,42,65,.06)}
+.btn:hover{border-color:#b9c7dc;background:#f8fbff}
+.btn.pri{background:linear-gradient(180deg,#1b7fb5,#0f5a86);border-color:#0f5a86;color:#fff;box-shadow:0 2px 8px rgba(15,90,134,.3)}
+.btn.pri:hover{filter:brightness(1.06)}
+select,.txt{border-radius:10px;border-color:#d5ddea;background:#fff}
+input[type=checkbox],input[type=range]{accent-color:var(--brand)}
+.search form{box-shadow:var(--shadow);border:1px solid var(--line)}
+.search button{background:var(--brand);border-radius:0 99px 99px 0;padding:0 18px}
+.ctl button{border-radius:12px;box-shadow:var(--shadowS);border:1px solid var(--line);color:#24406b}
+.ctl button:hover{background:#f3f7ff}
+.ctl button[aria-pressed=true]{background:var(--brand);color:#fff}
+.bm,.coord,.results{box-shadow:var(--shadow);border:1px solid var(--line)}
+.info{box-shadow:0 10px 32px rgba(27,42,65,.18);border:1px solid var(--line);border-radius:16px}
+.info header{background:#fff;color:#0b3f60;border-bottom:1px solid var(--line);border-left:5px solid var(--brand);padding:10px 8px 10px 14px}
+.info header button{color:var(--mute)}
+.itabs{background:#f7f9fc}
+.itabs button[aria-selected=true]{color:var(--brand);border-color:var(--brand);background:#fff}
+.ifoot{background:#f7f9fc}
+.toast{background:#0b3f60;border-radius:12px}
+.mitem{border-radius:12px}
+.acts button[aria-pressed=true]{background:var(--brand)}
+.dlg{background:rgba(18,30,50,.35);backdrop-filter:blur(2px)}
+.dlg>div{border-radius:18px;box-shadow:0 20px 50px rgba(18,30,50,.25)}
+
+/* ====== Halaman depan ====== */
+.land{position:fixed;inset:0;z-index:3000;overflow:auto;background:#f5f8fb;color:var(--ink)}
+.land-top{display:flex;align-items:center;gap:12px;padding:14px 24px;max-width:1160px;margin:0 auto}
+.land-top b{font-size:15px;color:#0b3f60}.land-top small{display:block;color:var(--mute);font-size:12px;font-weight:500}
+.land-top .sp{flex:1}
+.hero{background:radial-gradient(1200px 400px at 80% -10%,#1b7fb5 0%,transparent 60%),linear-gradient(135deg,#0b3f60 0%,#0f5a86 55%,#167aa8 100%);color:#fff;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:48px 48px;pointer-events:none}
+.hero-in{max-width:1160px;margin:0 auto;padding:56px 24px 64px;position:relative;z-index:1;display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:center}
+.kick{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:600}
+.hero h1{font-size:clamp(28px,4vw,44px);line-height:1.12;margin:14px 0 12px;letter-spacing:-.02em}
+.hero p{font-size:16px;line-height:1.6;opacity:.92;max-width:600px;margin:0}
+.hcta{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.hbtn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:12px 20px;font-weight:700;font-size:15px;cursor:pointer;border:0;font-family:inherit}
+.hbtn.y{background:#ffd43b;color:#1d1d1d;box-shadow:0 6px 18px rgba(0,0,0,.18)}.hbtn.y:hover{background:#ffcc00}
+.hbtn.o{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.4)}.hbtn.o:hover{background:rgba(255,255,255,.2)}
+.hcard{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:18px;backdrop-filter:blur(4px)}
+.hcard h3{margin:0 0 10px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
+.rcard{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:0;border-radius:14px;padding:14px 16px;margin-top:10px;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(0,0,0,.15);transition:transform .15s}
+.rcard:hover{transform:translateY(-2px)}
+.rcard b{display:block;font-size:15px;color:#0b3f60}.rcard small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.rcard span{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:#0f5a86}
+.sec{max-width:1160px;margin:0 auto;padding:44px 24px 8px}
+.sec h2{font-size:24px;margin:0 0 6px;color:#0b3f60;text-transform:none;letter-spacing:-.01em}
+.sec>p{color:var(--mute);margin:0 0 20px}
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.fcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadowS)}
+.fic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;margin-bottom:10px}
+.fcard b{display:block;font-size:16px;margin-bottom:4px}.fcard p{margin:0;color:var(--mute);font-size:14px;line-height:1.5}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:st}
+.step{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 18px 18px 64px;position:relative;box-shadow:var(--shadowS)}
+.step::before{counter-increment:st;content:counter(st);position:absolute;left:18px;top:18px;width:32px;height:32px;border-radius:50%;background:#0f5a86;color:#fff;display:grid;place-items:center;font-weight:800}
+.step b{display:block;margin-bottom:4px}.step p{margin:0;color:var(--mute);font-size:14px}
+.lfoot{max-width:1160px;margin:36px auto 0;padding:20px 24px 32px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6}
+.homeBtn{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font-weight:600;cursor:pointer;color:#0b3f60;font-size:13px}
+.homeBtn:hover{background:#f3f7ff}
+@media(max-width:860px){.hero-in{grid-template-columns:1fr;padding:36px 20px 44px}.feat,.steps{grid-template-columns:1fr}.sec{padding:32px 20px 4px}}
+@media(max-width:760px){aside{background:var(--bg)}.app>header h1{font-size:15px}.app>header small{display:none}.homeBtn{padding:6px 10px}}
 </style>
 </head>
 <body>
+<div class="land" id="landing" hidden>
+ <div class="land-top">
+  <svg width="38" height="38" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f5a86"/><rect x="5" y="5" width="10" height="9" fill="#f5c842"/><rect x="17" y="5" width="10" height="13" fill="#e4572e"/><rect x="5" y="16" width="10" height="11" fill="#7ccf6a"/><rect x="17" y="20" width="10" height="7" fill="#b07cd8"/></svg>
+  <div><b>Konsultasi Publik RDTR</b><small>Kabupaten Bintan, Provinsi Kepulauan Riau</small></div>
+  <span class="sp"></span>
+  <button class="hbtn y" data-open="" style="padding:9px 16px;font-size:14px">Buka Peta</button>
+ </div>
+ <section class="hero"><div class="hero-in">
+  <div>
+   <span class="kick">Konsultasi Publik 2026</span>
+   <h1>Rencana Detail Tata Ruang Kabupaten Bintan</h1>
+   <p>Lihat rencana pola ruang, struktur ruang, intensitas bangunan, dan kegiatan yang diizinkan di setiap zona. Sampaikan usulan Anda langsung di peta, tanpa registrasi.</p>
+   <div class="hcta">
+    <button class="hbtn y" data-open="">Buka Peta RDTR</button>
+    <button class="hbtn o" data-open="" data-msk="1">Sampaikan Usulan</button>
+   </div>
+  </div>
+  <div class="hcard"><h3>Pilih wilayah perencanaan</h3><div id="landRdtr"></div></div>
+ </div></section>
+ <section class="sec">
+  <h2>Yang bisa Anda lakukan</h2><p>Semua informasi diambil dari basis data dan lampiran RDTR.</p>
+  <div class="feat">
+   <div class="fcard"><div class="fic" style="background:#22a06b">PR</div><b>Peta pola ruang</b><p>Zona dan subzona berwarna, batas SWP dan blok, dengan legenda yang bisa diaktifkan per kelas.</p></div>
+   <div class="fcard"><div class="fic" style="background:#0f5a86">PZ</div><b>Informasi zonasi</b><p>Klik lokasi untuk melihat atribut, ketentuan khusus, dan ketentuan tata bangunan.</p></div>
+   <div class="fcard"><div class="fic" style="background:#e07b24">%</div><b>Intensitas</b><p>Tampilkan peta KDB, KLB, KDH, dan ketinggian bangunan maksimum.</p></div>
+   <div class="fcard"><div class="fic" style="background:#c0392b;font-size:12px">ITBX</div><b>Matriks kegiatan</b><p>Cari kegiatan (KBLI) dan lihat zona yang mengizinkan, membatasi, atau melarangnya.</p></div>
+   <div class="fcard"><div class="fic" style="background:#7c4dbe">SR</div><b>Struktur ruang</b><p>Jaringan jalan, energi, telekomunikasi, air minum, drainase, dan pusat pelayanan.</p></div>
+   <div class="fcard"><div class="fic" style="background:#d4a017">✎</div><b>Usulan masyarakat</b><p>Ajukan perubahan zona, intensitas, atau kebutuhan lain beserta foto pendukung.</p></div>
+  </div>
+ </section>
+ <section class="sec">
+  <h2>Cara menyampaikan usulan</h2><p>Usulan yang masuk dicatat dan ditinjau oleh tim penyusun RDTR.</p>
+  <div class="steps">
+   <div class="step"><b>Pilih wilayah</b><p>Pilih RDTR Tanjung Uban atau Tembeling Tanjung, lalu temukan lokasi Anda di peta.</p></div>
+   <div class="step"><b>Isi formulir</b><p>Buka tab Masukan, tentukan titik lokasi, dan jelaskan usulan Anda. Jangan cantumkan data pribadi.</p></div>
+   <div class="step"><b>Usulan tercatat</b><p>Usulan tampil sebagai titik di peta dan statusnya diperbarui setelah ditinjau.</p></div>
+  </div>
+ </section>
+ <div class="lfoot">Informasi pada portal ini bersifat indikatif untuk keperluan konsultasi publik dan dapat berubah. Ketentuan yang mengikat adalah Peraturan Bupati tentang RDTR yang ditetapkan.</div>
+</div>
 <div class="app">
 <header>
  <button id="menuBtn" aria-label="Buka panel layer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
- <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#16324f"/><rect x="5" y="5" width="10" height="9" fill="#f5c842"/><rect x="17" y="5" width="10" height="13" fill="#e4572e"/><rect x="5" y="16" width="10" height="11" fill="#7ccf6a"/><rect x="17" y="20" width="10" height="7" fill="#b07cd8"/></svg>
+ <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f5a86"/><rect x="5" y="5" width="10" height="9" fill="#f5c842"/><rect x="17" y="5" width="10" height="13" fill="#e4572e"/><rect x="5" y="16" width="10" height="11" fill="#7ccf6a"/><rect x="17" y="20" width="10" height="7" fill="#b07cd8"/></svg>
  <div><h1>Webgis Konsultasi Publik RDTR Kabupaten Bintan</h1><small>Rencana Pola Ruang, Struktur Ruang, ITBX dan Intensitas</small></div>
  <span class="badge" id="dataBadge" hidden>Data unggahan</span>
+ <button class="homeBtn" id="homeBtn" title="Halaman depan">Beranda</button>
 </header>
 <main>
 <aside id="side">

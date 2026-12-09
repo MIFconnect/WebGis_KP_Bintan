@@ -842,4 +842,16 @@ setBasemap(BASEMAPS[0].id);
 renderActs();
 Store.init();
 { const h = location.hash.slice(1); setRdtr(CATALOG.some(c => c.id === h) ? h : CATALOG[0]?.id); }
+// ---------- Halaman depan ----------
+$('landRdtr').innerHTML = CATALOG.map(c => `<button class="rcard" data-open="${esc(c.id)}"><b>${esc(c.nama)}</b><small>${esc(c.wilayah || '')}</small><span>Buka peta →</span></button>`).join('');
+function showLanding(on){ $('landing').hidden = !on; if (!on) setTimeout(() => map.invalidateSize(), 30); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-open]'); if (!b || !$('landing').contains(b)) return;
+  const id = b.dataset.open;
+  if (id && id !== curId) { location.hash = id; }
+  showLanding(false);
+  if (b.dataset.msk) { document.querySelector('[data-tab="msk"]')?.click(); }
+});
+$('homeBtn').onclick = () => showLanding(true);
+showLanding(!location.hash);
 }
