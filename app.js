@@ -658,7 +658,7 @@ const Store = {
     if (this.mode === 'sheet') {
       // form-urlencoded (tanpa preflight CORS); Apps Script membaca e.parameter.data
       await fetch(SHEET_URL, {method:'POST', mode:'no-cors', body:new URLSearchParams({data:JSON.stringify({...it, usul:JSON.stringify(it.usul || {})})})});
-      const {kontak, ...pub} = it; this.items.push(pub); renderMsk();
+      const {kontak, fileData, ...pub} = it; this.items.push(pub); renderMsk();
       setTimeout(() => this.loadSheet(), 4000);
       return;
     }
@@ -678,7 +678,7 @@ function mskSummary(m){
 const fmtTime = t => { try { return new Date(t).toLocaleString('id-ID', {dateStyle:'medium', timeStyle:'short'}); } catch { return ''; } };
 function mskHtml(m){
   const j = JENIS[m.jenis] || JENIS.lain;
-  return `<span class="mtag ${j[1]}">${esc(j[0])}</span><b>${esc(mskSummary(m))}</b><small>${esc(m.nama)}${m.lokasi ? ' · ' + esc(m.lokasi) : ''}</small><small>${esc(m.rdtrNama || '')}${m.blok ? ' · Blok ' + esc(m.blok) : ''} · ${esc(fmtTime(m.waktu))}</small>`;
+  return `<span class="mtag ${j[1]}">${esc(j[0])}</span><b>${esc(mskSummary(m))}</b><small>${esc(m.nama)}${m.instansi ? ' · ' + esc(m.instansi) : ''}${m.lokasi ? ' · ' + esc(m.lokasi) : ''}</small><small>${esc(m.rdtrNama || '')}${m.blok ? ' · Blok ' + esc(m.blok) : ''} · ${esc(fmtTime(m.waktu))}</small>`;
 }
 function renderMsk(){
   const list = mskVisible();
@@ -689,7 +689,7 @@ function renderMsk(){
     if (typeof m.lat !== 'number' || typeof m.lon !== 'number') return;
     const j = JENIS[m.jenis] || JENIS.lain;
     const mk = L.circleMarker([m.lat, m.lon], {radius:9, color:'#fff', weight:3, fillColor:j[2], fillOpacity:1});
-    mk.bindPopup(() => `<div style="max-width:260px">${mskHtml(m)}<p style="margin:6px 0 0">${esc(m.alasan)}</p><small>${m.lat.toFixed(6)}, ${m.lon.toFixed(6)}</small></div>`);
+    mk.bindPopup(() => `<div style="max-width:260px">${mskHtml(m)}<p style="margin:6px 0 0">${esc(m.alasan)}</p>${/^https:\/\//.test(m.lampiran || '') ? `<p style="margin:4px 0"><a href="${esc(m.lampiran)}" target="_blank" rel="noopener">Lihat lampiran</a></p>` : ''}${m.status ? `<small>Status: ${esc(m.status)}</small><br>` : ''}<small>${m.lat.toFixed(6)}, ${m.lon.toFixed(6)}</small></div>`);
     mk.on('click', e => { L.DomEvent.stopPropagation(e); });
     mskLayer.addLayer(mk);
   });
@@ -710,8 +710,7 @@ function startPick(){
   toast('Klik lokasi yang ingin diberi masukan di peta.');
   $('side').classList.remove('open');
 }
-$('mskNew').onclick = startPick;
-$('mskRepick').onclick = startPick;
+$('mskNew').onclick = () => { $('side').classList.remove('open'); openMsk(); };
 $('iMsk').onclick = () => {
   if (!selected) return;
   openMsk(lastClick || L.geoJSON(selected).getBounds().getCenter());
@@ -719,50 +718,83 @@ $('iMsk').onclick = () => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && picking) { picking = false; $('map').style.cursor = ''; $('mskMode').textContent = ''; } });
 let draft = null;
 
-function openMsk(ll){
+let mMap = null, mMk = null;
+const PIN = L.divIcon({className:'', iconSize:[30,40], iconAnchor:[15,39],
+  html:'<svg width="30" height="40" viewBox="0 0 30 40"><path d="M15 1C7.3 1 1 7.2 1 14.8 1 25 15 39 15 39s14-14 14-24.2C29 7.2 22.7 1 15 1z" fill="#1f2a8a" stroke="#fff" stroke-width="2"/><circle cx="15" cy="15" r="5.5" fill="#fff"/></svg>'});
+// isi draft (WP/SWP/blok/subzona) dari koordinat lokasi usulan
+function setMskLoc(ll){
   const f = pola.features.find(x => inGeom([ll.lng, ll.lat], x.geometry));
   const g = k => f ? val(f, k) : undefined;
   draft = {lat:+ll.lat.toFixed(7), lon:+ll.lng.toFixed(7), blok:g('blok') ?? '', kel:g('kel') ?? '', swp:g('swp') ?? '', wp:g('wp') ?? '',
     subzonaLama:f ? code(f) : '', lama:{KDB:g('kdb') ?? '', KLB:g('klb') ?? '', KDH:g('kdh') ?? '', TINGGI:g('tinggi') ?? ''}};
   if (pin) map.removeLayer(pin);
   pin = L.circleMarker(ll, {radius:8, color:'#fff', weight:3, fillColor:'#e4572e', fillOpacity:1}).addTo(map);
-  if (f) select(f);
-  const rn = $('rdtrSel').selectedOptions[0]?.textContent || '';
-  $('mskLoc').innerHTML = `<b>${draft.lat.toFixed(6)}, ${draft.lon.toFixed(6)}</b><br>${esc(rn)}${draft.wp ? ' · WP ' + esc(draft.wp) : ''}${draft.swp ? ' · SWP ' + esc(draft.swp) : ''}${draft.blok ? ' · Blok ' + esc(draft.blok) : ''}<br>`
-    + (f ? `Subzona saat ini: <b>${esc(draft.subzonaLama)}</b> ${esc(val(f,'namszn') || '')}${draft.kel ? ' · ' + esc(draft.kel) : ''}` : 'Di luar zona RDTR yang dimuat.');
-  const szn = {}; pola.features.forEach(x => { const k = code(x); if (k && !szn[k]) szn[k] = val(x,'namszn') || ''; });
-  $('mSzn').innerHTML = Object.keys(szn).sort((p, q) => p.localeCompare(q, 'id', {numeric:true})).map(k => `<option value="${esc(k)}">${esc(k)} · ${esc(szn[k])}</option>`).join('');
+  $('mKoord').textContent = `Koordinat: ${draft.lat.toFixed(5)}, ${draft.lon.toFixed(5)}`;
+  $('mskLoc').innerHTML = f ? `${draft.swp ? 'SWP ' + esc(draft.swp) : ''}${draft.blok ? ' · Blok ' + esc(draft.blok) : ''}${draft.kel ? ' · ' + esc(draft.kel) : ''}<br>Subzona saat ini: <b>${esc(draft.subzonaLama)}</b> ${esc(val(f,'namszn') || '')}`
+    : 'Lokasi berada di luar zona RDTR yang sedang dibuka.';
   $('curSzn').textContent = draft.subzonaLama ? `(saat ini ${draft.subzonaLama})` : '';
   [['cKDB','KDB'],['cKLB','KLB'],['cKDH','KDH'],['cTB','TINGGI']].forEach(([id, k]) => $(id).textContent = draft.lama[k] !== '' ? `(saat ini ${draft.lama[k]})` : '');
+}
+function openMsk(ll){
+  ll = ll || lastClick || map.getCenter();
+  const szn = {}; pola.features.forEach(x => { const k = code(x); if (k && !szn[k]) szn[k] = val(x,'namszn') || ''; });
+  $('mSzn').innerHTML = Object.keys(szn).sort((p, q) => p.localeCompare(q, 'id', {numeric:true})).map(k => `<option value="${esc(k)}">${esc(k)} · ${esc(szn[k])}</option>`).join('');
   try { const n = localStorage.getItem('rdtr-nama'); if (n && !$('mNama').value) $('mNama').value = n; } catch {}
+  $('fFile').hidden = Store.mode !== 'sheet';
   $('mErr').textContent = '';
-  $('mskDlg').hidden = false; $('mNama').focus();
+  $('mskDlg').hidden = false;
+  const b = BASEMAPS.find(x => x.id === bmId && x.url) || BASEMAPS.find(x => x.id === 'osm');
+  if (!mMap) {
+    mMap = L.map('mMap', {zoomControl:true, attributionControl:true});
+    mMap.on('click', e => { mMk.setLatLng(e.latlng); setMskLoc(e.latlng); });
+  }
+  mMap.eachLayer(l => mMap.removeLayer(l));
+  L.tileLayer(b.url, {attribution:b.attr, maxZoom:20, maxNativeZoom:b.max, subdomains:'abcd'}).addTo(mMap);
+  L.geoJSON(pola, {interactive:false, style:f => ({stroke:false, fillColor:fillOf(f), fillOpacity:.45})}).addTo(mMap);
+  mMk = L.marker(ll, {draggable:true, icon:PIN, autoPan:true}).addTo(mMap);
+  mMk.on('dragend', () => setMskLoc(mMk.getLatLng()));
+  mMap.setView(ll, Math.max(map.getZoom(), 15));
+  setTimeout(() => mMap.invalidateSize(), 50);
+  setMskLoc(ll);
+  $('mNama').focus();
 }
 $('mJenis').onchange = () => { const j = $('mJenis').value; $('fZona').hidden = j !== 'zona'; $('fInt').hidden = j !== 'intensitas'; };
-$('mskCancel').onclick = () => { $('mskDlg').hidden = true; draft = null; };
+$('mskCancel').onclick = $('mskX').onclick = () => { $('mskDlg').hidden = true; draft = null; };
+const readB64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => no(r.error); r.readAsDataURL(f); });
 $('mskForm').onsubmit = async e => {
   e.preventDefault();
   if (!draft) return;
-  const nama = $('mNama').value.trim(), alasan = $('mAlasan').value.trim(), jenis = $('mJenis').value;
+  const err = (m, id) => { $('mErr').textContent = m; if (id) $(id).focus(); };
+  const nama = $('mNama').value.trim(), instansi = $('mInstansi').value.trim(), alasan = $('mAlasan').value.trim(), jenis = $('mJenis').value;
   const usul = {KDB:$('mKDB').value, KLB:$('mKLB').value, KDH:$('mKDH').value, TINGGI:$('mTB').value};
-  if (!nama) { $('mErr').textContent = 'Nama wajib diisi.'; $('mNama').focus(); return; }
-  if (jenis === 'intensitas' && !Object.values(usul).some(v => v !== '')) { $('mErr').textContent = 'Isi minimal satu nilai intensitas yang diusulkan.'; return; }
-  if (!alasan) { $('mErr').textContent = 'Alasan atau keterangan wajib diisi.'; $('mAlasan').focus(); return; }
-  const it = {...draft, id:'m' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), jenis, nama, kontak:$('mKontak').value.trim(),
+  if (!nama) return err('Nama pengusul wajib diisi.', 'mNama');
+  if (!instansi) return err('Instansi / daerah tempat tinggal wajib diisi.', 'mInstansi');
+  if (!jenis) return err('Pilih kategori usulan.', 'mJenis');
+  if (jenis === 'intensitas' && !Object.values(usul).some(v => v !== '')) return err('Isi minimal satu nilai intensitas yang diusulkan.');
+  if (alasan.length < 20) return err('Uraian masalah / kebutuhan minimal 20 karakter.', 'mAlasan');
+  if (/\b\d{16}\b/.test(alasan + ' ' + nama + ' ' + instansi)) return err('Jangan mencantumkan NIK (16 digit) pada formulir.');
+  if (/(\+62|\b0)8\d{7,11}\b/.test((alasan + ' ' + nama + ' ' + instansi + ' ' + $('mLokasi').value).replace(/[\s-]/g, ''))) return err('Jangan mencantumkan nomor telepon pada formulir.');
+  const file = !$('fFile').hidden && $('mFile').files[0];
+  if (file && !/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(file.type)) return err('Format file harus JPG, PNG, WebP, atau PDF.', 'mFile');
+  if (file && file.size > 5 * 1024 * 1024) return err('Ukuran file maksimal 5 MB.', 'mFile');
+  if (!$('mSetuju').checked) return err('Centang persetujuan terlebih dahulu.', 'mSetuju');
+  const it = {...draft, id:'m' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), jenis, nama, instansi,
     lokasi:$('mLokasi').value.trim(), alasan, rdtr:curId, rdtrNama:$('rdtrSel').selectedOptions[0]?.textContent || '',
     subzonaUsul:jenis === 'zona' ? $('mSzn').value : '', usul:jenis === 'intensitas' ? usul : {}, status:'Baru', waktu:new Date().toISOString()};
-  $('mskSave').disabled = true;
+  $('mskSave').disabled = true; $('mskSave').textContent = file ? 'Mengunggah ...' : 'Mengirim ...';
   try {
+    if (file) Object.assign(it, {fileName:file.name, fileType:file.type, fileData:await readB64(file)});
     await Store.add(it);
     try { localStorage.setItem('rdtr-nama', nama); } catch {}
     $('mskDlg').hidden = true; draft = null;
-    ['mLokasi','mAlasan','mKDB','mKLB','mKDH','mTB'].forEach(id => $(id).value = '');
-    toast(Store.mode !== 'local' ? 'Masukan terkirim dan tersimpan. Terima kasih.' : 'Masukan tersimpan di browser ini. Lihat tab Masukan.');
-  } catch (err) { $('mErr').textContent = 'Gagal menyimpan: ' + (err && err.message || err); }
-  $('mskSave').disabled = false;
+    ['mLokasi','mAlasan','mKDB','mKLB','mKDH','mTB','mFile','mJenis'].forEach(id => $(id).value = '');
+    $('mSetuju').checked = false; $('fZona').hidden = $('fInt').hidden = true;
+    toast(Store.mode !== 'local' ? 'Usulan terkirim dan tersimpan. Terima kasih.' : 'Usulan tersimpan di browser ini. Lihat tab Masukan.');
+  } catch (x) { err('Gagal mengirim: ' + (x && x.message || x)); }
+  $('mskSave').disabled = false; $('mskSave').textContent = 'Kirim Usulan';
 };
-function mskRows(){ return mskVisible().map(m => ({waktu:m.waktu, nama:m.nama, kontak:m.kontak, jenis:(JENIS[m.jenis] || JENIS.lain)[0], rdtr:m.rdtrNama, wp:m.wp, swp:m.swp, blok:m.blok, kelurahan:m.kel,
-  lokasi:m.lokasi, lat:m.lat, lon:m.lon, subzona_lama:m.subzonaLama, subzona_usul:m.subzonaUsul, usulan:mskSummary(m), alasan:m.alasan, status:m.status})); }
+function mskRows(){ return mskVisible().map(m => ({waktu:m.waktu, nama:m.nama, instansi:m.instansi, jenis:(JENIS[m.jenis] || JENIS.lain)[0], rdtr:m.rdtrNama, wp:m.wp, swp:m.swp, blok:m.blok, kelurahan:m.kel,
+  lokasi:m.lokasi, lat:m.lat, lon:m.lon, subzona_lama:m.subzonaLama, subzona_usul:m.subzonaUsul, usulan:mskSummary(m), alasan:m.alasan, lampiran:m.lampiran || '', status:m.status})); }
 $('mskCsv').onclick = async () => {
   const rows = mskRows(); if (!rows.length) return toast('Belum ada masukan untuk disalin.');
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;

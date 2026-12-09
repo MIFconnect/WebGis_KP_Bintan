@@ -130,6 +130,24 @@ table.tb{border-collapse:collapse;width:100%;font-size:14px}table.tb th,table.tb
 .dlg h3{margin:0 0 4px}
 .dlg label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
 .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.fdlg{width:min(520px,100%)!important;padding:22px!important}
+.fhead{display:flex;align-items:center;gap:8px}.fhead h3{flex:1;font-size:18px}
+.fx{border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:var(--mute);width:36px;height:36px;border-radius:8px}.fx:hover{background:var(--soft)}
+.fsub{margin:2px 0 12px;font-size:13px;color:var(--mute)}
+.fwarn{background:#fff8e1;border:1px solid #f3cf63;color:#6b4e00;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45;margin-bottom:6px}
+.fwarn b{color:#b42318}
+#mskForm label{font-size:14px;font-weight:700;margin:14px 0 6px}
+#mskForm .txt,#mskForm select{width:100%;border:1px solid #c9cde3;border-radius:10px;padding:10px 12px;font-size:15px;background:#fff;color:inherit;box-sizing:border-box}
+#mskForm .txt:focus,#mskForm select:focus{outline:2px solid #7c83d6;outline-offset:0;border-color:#7c83d6}
+.fhint{font-size:12px;color:var(--mute);margin:4px 0}
+.fmap{height:220px;border-radius:10px;border:1px solid #c9cde3;overflow:hidden}
+.ffile{padding:8px!important}
+.fagree{display:flex!important;gap:10px;align-items:flex-start;background:#f4f5fb;border:1px solid #dfe2f2;border-radius:10px;padding:12px;font-weight:500!important;font-size:13px!important;line-height:1.45;margin-top:16px!important;cursor:pointer}
+.fagree input{width:18px;height:18px;flex:none;margin-top:1px;accent-color:#3c46a8}
+.fsubmit{width:100%;margin-top:14px;background:#ffe14d;color:#1d1d1d;border:0;border-radius:10px;padding:12px;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit}
+.fsubmit:hover{background:#ffd60a}.fsubmit:disabled{opacity:.6;cursor:wait}
+.fcancel{width:100%;margin-top:8px}
+
 .fs .app{grid-template-rows:0 1fr}.fs header:first-child{display:none}.fs main{grid-template-columns:0 1fr}.fs aside{display:none}
 @media(max-width:760px){
  #menuBtn{display:grid;width:44px;height:44px;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
@@ -203,7 +221,7 @@ table.tb{border-collapse:collapse;width:100%;font-size:14px}table.tb th,table.tb
  </div>
  <div class="pane" id="pane-msk" hidden>
   <h2>Masukan publik</h2>
-  <p class="note">Usulkan perubahan zona/subzona atau ketentuan intensitas pada lokasi tertentu. Klik tombol di bawah, lalu klik lokasinya di peta.</p>
+  <p class="note">Usulkan perubahan zona/subzona atau ketentuan intensitas pada lokasi tertentu. Klik tombol di bawah untuk mengisi formulir usulan; lokasi dipilih langsung di peta kecil pada formulir.</p>
   <button class="btn pri" id="mskNew" style="width:100%">Beri masukan baru</button>
   <p class="note" id="mskMode"></p>
   <label class="note" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="mskAll"> Tampilkan masukan dari semua RDTR</label>
@@ -239,18 +257,16 @@ table.tb{border-collapse:collapse;width:100%;font-size:14px}table.tb th,table.tb
 </div>
 </main>
 </div>
-<div class="dlg" id="mskDlg" hidden><div>
+<div class="dlg" id="mskDlg" hidden><div class="fdlg">
  <form id="mskForm" novalidate>
- <h3>Formulir masukan RDTR</h3>
- <div class="loc" id="mskLoc"></div>
- <button type="button" class="btn" id="mskRepick" style="margin-top:8px">Pilih ulang lokasi di peta</button>
- <label for="mNama">Nama lengkap *</label><input class="txt" id="mNama" autocomplete="name" required>
- <label for="mKontak">Instansi / kontak (opsional)</label><input class="txt" id="mKontak" placeholder="Nomor HP, email, atau instansi">
- <p class="note">Nama, kontak, dan isi masukan disimpan dan bisa dilihat pengguna lain peta ini.</p>
- <label for="mLokasi">Nama lokasi / alamat</label><input class="txt" id="mLokasi" placeholder="Contoh: Jl. Raya Contoh No. 12, RT 03/RW 05">
- <label for="mJenis">Jenis masukan *</label>
- <select id="mJenis"><option value="zona">Perubahan zona / subzona</option><option value="intensitas">Perubahan ketentuan intensitas</option><option value="lain">Lainnya</option></select>
- <div id="fZona"><label for="mSzn">Subzona yang diusulkan <span class="cur" id="curSzn"></span></label><select id="mSzn"></select></div>
+ <div class="fhead"><h3>Formulir Usulan Masyarakat</h3><button type="button" class="fx" id="mskX" aria-label="Tutup">&times;</button></div>
+ <p class="fsub">Tanpa registrasi. Kolom bertanda <b>*</b> wajib diisi.</p>
+ <div class="fwarn"><b>Dilarang</b> mencantumkan NIK, nomor telepon, alamat rumah lengkap, atau data pribadi sensitif lainnya pada formulir ini.</div>
+ <label for="mNama">Nama Pengusul *</label><input class="txt" id="mNama" autocomplete="name" placeholder="Nama Anda atau nama kelompok">
+ <label for="mInstansi">Instansi / Daerah Tempat Tinggal *</label><input class="txt" id="mInstansi" placeholder="Contoh: Kecamatan Bintan Utara / RT 04 Kelurahan Tanjung Uban Kota">
+ <label for="mJenis">Kategori Usulan *</label>
+ <select id="mJenis"><option value="">Pilih kategori</option><option value="zona">Perubahan zona / subzona</option><option value="intensitas">Perubahan ketentuan intensitas (KDB, KLB, KDH, ketinggian)</option><option value="lain">Lainnya (sarana, prasarana, dan lain-lain)</option></select>
+ <div id="fZona" hidden><label for="mSzn">Subzona yang diusulkan <span class="cur" id="curSzn"></span></label><select id="mSzn"></select></div>
  <div id="fInt" hidden>
   <label>Ketentuan intensitas yang diusulkan <span class="cur">(kosongkan jika tidak diubah)</span></label>
   <div class="grid2">
@@ -260,9 +276,20 @@ table.tb{border-collapse:collapse;width:100%;font-size:14px}table.tb th,table.tb
    <div><label for="mTB">Ketinggian (lantai) <span class="cur" id="cTB"></span></label><input class="txt" id="mTB" type="number" min="0" step="1" inputmode="numeric"></div>
   </div>
  </div>
- <label for="mAlasan">Alasan / keterangan *</label><textarea class="txt" id="mAlasan" placeholder="Jelaskan kondisi eksisting dan alasan usulan"></textarea>
+ <label for="mAlasan">Uraian Masalah / Kebutuhan *</label><textarea class="txt" id="mAlasan" placeholder="Jelaskan masalah atau kebutuhan di lokasi tersebut (minimal 20 karakter)"></textarea>
+ <label>Lokasi Usulan *</label>
+ <p class="fhint">Klik pada peta atau geser penanda biru untuk menentukan lokasi.</p>
+ <div id="mMap" class="fmap"></div>
+ <p class="fhint" id="mKoord"></p>
+ <div class="loc" id="mskLoc"></div>
+ <label for="mLokasi">Alamat / Keterangan Lokasi (opsional)</label><input class="txt" id="mLokasi" placeholder="Contoh: dekat simpang tiga, samping sekolah">
+ <div id="fFile"><label for="mFile">Foto / Dokumen Pendukung (opsional)</label>
+ <input class="txt ffile" id="mFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
+ <p class="fhint">Format JPG, PNG, WebP, atau PDF. Maksimal 5 MB.</p></div>
+ <label class="fagree"><input type="checkbox" id="mSetuju"> <span>Saya menyetujui data non-sensitif pada usulan ini ditampilkan kepada publik. Saya memahami bahwa data sensitif (NIK, nomor telepon, alamat rumah lengkap, dan sejenisnya) tidak boleh dicantumkan. *</span></label>
  <p class="err" id="mErr"></p>
- <div class="row"><button type="button" class="btn" id="mskCancel">Batal</button><button class="btn pri" id="mskSave">Kirim masukan</button></div>
+ <button class="fsubmit" id="mskSave">Kirim Usulan</button>
+ <button type="button" class="btn fcancel" id="mskCancel">Batal</button>
  </form>
 </div></div>
 <div class="dlg" id="lampDlg" hidden><div style="width:min(900px,100%)">
