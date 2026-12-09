@@ -399,13 +399,45 @@ function inGeom(pt, g){
   const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
   return polys.some(p => inRing(pt, p[0]) && !p.slice(1).some(h => inRing(pt, h)));
 }
-let pin = null;
-function gotoPoint(lat, lon){
+let pin = null, accC = null;
+const findPola = (lat, lon) => pola.features.find(f => inGeom([lon, lat], f.geometry));
+async function gotoPoint(lat, lon, opt = {}){
+  let f = findPola(lat, lon);
+  if (!f) {
+    const c = CATALOG.find(c => c.id !== curId && c.bbox && L.latLngBounds(c.bbox).contains([lat, lon]));
+    if (c) { await setRdtr(c.id); f = findPola(lat, lon); }
+  }
   if (pin) map.removeLayer(pin);
-  pin = L.circleMarker([lat, lon], {radius:8, color:'#fff', weight:3, fillColor:'#e4572e', fillOpacity:1}).addTo(map);
-  map.setView([lat, lon], Math.max(map.getZoom(), 18));
-  const f = pola.features.find(f => inGeom([lon, lat], f.geometry));
-  if (f) select(f); else toast('Koordinat ini berada di luar wilayah data RDTR yang dimuat.');
+  if (accC) { map.removeLayer(accC); accC = null; }
+  if (opt.acc) accC = L.circle([lat, lon], {radius:opt.acc, color:'#1b7fb5', weight:1, fillColor:'#1b7fb5', fillOpacity:.12, interactive:false}).addTo(map);
+  pin = L.circleMarker([lat, lon], {radius:8, color:'#fff', weight:3, fillColor:opt.acc ? '#1b7fb5' : '#e4572e', fillOpacity:1}).addTo(map);
+  if (opt.label) pin.bindTooltip(esc(opt.label), {direction:'top', offset:[0,-8]}).openTooltip();
+  map.setView([lat, lon], Math.max(map.getZoom(), opt.zoom || 17), {animate:false});
+  if (f && innerWidth <= 760) map.panBy([0, Math.round(map.getSize().y * .22)], {animate:false});
+  lastClick = L.latLng(lat, lon);
+  if (f) select(f); else { $('iClose').click(); toast(opt.outMsg || 'Lokasi ini berada di luar wilayah RDTR yang dikonsultasikan.'); }
+}
+function bintanBox(){
+  const b = L.latLngBounds([]); CATALOG.forEach(c => c.bbox && b.extend(c.bbox));
+  if (!b.isValid()) return null; const p = b.pad(.25);
+  return [p.getWest(), p.getNorth(), p.getEast(), p.getSouth()].map(v => v.toFixed(4)).join(',');
+}
+let geoSeq = 0;
+async function geocode(q, seq){
+  const vb = bintanBox();
+  const u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&countrycodes=id&accept-language=id&q=' + encodeURIComponent(q) + (vb ? '&bounded=1&viewbox=' + vb : '');
+  const box = $('osmRes'); if (!box) return;
+  try {
+    const r = await fetch(u, {headers:{'Accept':'application/json'}});
+    const js = r.ok ? await r.json() : [];
+    if (seq !== geoSeq || !$('osmRes')) return;
+    box.innerHTML = js.length ? js.map(x => {
+      const parts = String(x.display_name || '').split(',').map(t => t.trim());
+      return `<button data-lat="${+x.lat}" data-lon="${+x.lon}" data-lab="${esc(parts[0])}"><b>${esc(parts[0])}</b><small>${esc(parts.slice(1, 4).join(', '))}</small></button>`;
+    }).join('') : '<p class="note rnote">Tidak ada alamat yang cocok di OpenStreetMap.</p>';
+  } catch {
+    if (seq === geoSeq && $('osmRes')) box.innerHTML = '<p class="note rnote">Pencarian alamat online tidak tersedia saat ini.</p>';
+  }
 }
 $('sForm').onsubmit = e => {
   e.preventDefault();
@@ -418,17 +450,50 @@ $('sForm').onsubmit = e => {
     if (Math.abs(a) <= 90 && Math.abs(b) <= 180) { $('sRes').hidden = true; return gotoPoint(a, b); }
   }
   const nq = q.toLowerCase();
-  const hits = pola.features.filter(f => ['blok','kodszn','namszn','kel'].some(k => String(val(f,k) ?? '').toLowerCase().includes(nq))).slice(0, 40);
-  $('sRes').hidden = false;
-  $('sRes').innerHTML = hits.length ? hits.map(f => `<button data-i="${pola.features.indexOf(f)}"><b>${esc(code(f))}</b> · Blok ${esc(val(f,'blok') ?? '-')} · ${esc(val(f,'kel') ?? '')}</button>`).join('')
-    : '<p class="note" style="padding:10px 14px;margin:0">Tidak ditemukan. Tulis koordinat sebagai "lat, lon", contoh -6.135, 106.892.</p>';
+  const kels = [...new Set(pola.features.map(f => val(f,'kel')).filter(k => k && String(k).toLowerCase().includes(nq)))].slice(0, 6);
+  const bloks = [...new Set(pola.features.map(f => val(f,'blok')).filter(k => k && String(k).toLowerCase().includes(nq)))].slice(0, 6);
+  const hits = pola.features.filter(f => ['kodszn','namszn'].some(k => String(val(f,k) ?? '').toLowerCase().includes(nq))).slice(0, 15);
+  let h = '';
+  if (kels.length || bloks.length || hits.length) {
+    h += '<div class="rh">Di peta RDTR ini</div>'
+      + kels.map(k => `<button data-kel="${esc(k)}"><b>Desa/Kel. ${esc(k)}</b><small>Perbesar ke wilayah desa</small></button>`).join('')
+      + bloks.map(k => `<button data-blok="${esc(k)}"><b>Blok ${esc(k)}</b><small>Perbesar ke blok</small></button>`).join('')
+      + hits.map(f => `<button data-i="${pola.features.indexOf(f)}"><b>${esc(code(f))} ${esc(val(f,'namszn') ?? '')}</b><small>Blok ${esc(val(f,'blok') ?? '-')} · ${esc(val(f,'kel') ?? '')}</small></button>`).join('');
+  }
+  h += '<div class="rh">Alamat dan tempat (OpenStreetMap)</div><div id="osmRes"><p class="note rnote">Mencari ...</p></div>';
+  $('sRes').hidden = false; $('sRes').innerHTML = h;
+  geocode(q, ++geoSeq);
 };
+function fitFeatures(fs){
+  if (!fs.length) return;
+  map.fitBounds(L.geoJSON({type:'FeatureCollection', features:fs}).getBounds(), {maxZoom:17, padding:[40,40]});
+  hl.clearLayers(); hl.addData({type:'FeatureCollection', features:fs});
+}
 $('sRes').addEventListener('click', e => {
-  const b = e.target.closest('[data-i]'); if (!b) return;
+  const b = e.target.closest('button'); if (!b) return;
+  $('sRes').hidden = true; $('side').classList.remove('open');
+  if (b.dataset.lat) return gotoPoint(+b.dataset.lat, +b.dataset.lon, {label:b.dataset.lab});
+  if (b.dataset.kel) { $('iClose').click(); return fitFeatures(pola.features.filter(f => val(f,'kel') === b.dataset.kel)); }
+  if (b.dataset.blok) { $('iClose').click(); return fitFeatures(pola.features.filter(f => val(f,'blok') === b.dataset.blok)); }
+  if (b.dataset.i == null) return;
   const f = pola.features[+b.dataset.i];
   map.fitBounds(L.geoJSON(f).getBounds(), {maxZoom:18, padding:[60,60]});
-  select(f); $('sRes').hidden = true;
+  select(f);
 });
+
+// ---------- Lokasi saya (GPS) ----------
+$('gpsBtn').onclick = () => {
+  if (!navigator.geolocation) return toast('Peramban ini tidak mendukung lokasi (GPS).');
+  const b = $('gpsBtn'); b.classList.add('busy'); toast('Mencari lokasi Anda ...', 15000);
+  navigator.geolocation.getCurrentPosition(p => {
+    b.classList.remove('busy'); $('toast').hidden = true;
+    const {latitude:la, longitude:lo, accuracy:ac} = p.coords;
+    gotoPoint(la, lo, {acc:ac, label:'Lokasi Anda (± ' + Math.round(ac) + ' m)', outMsg:'Lokasi Anda berada di luar wilayah RDTR yang dikonsultasikan.'});
+  }, err => {
+    b.classList.remove('busy');
+    toast(err.code === 1 ? 'Izin lokasi ditolak. Aktifkan izin lokasi untuk situs ini di pengaturan peramban.' : 'Lokasi tidak dapat ditemukan. Pastikan GPS aktif lalu coba lagi.', 6000);
+  }, {enableHighAccuracy:true, timeout:15000, maximumAge:30000});
+};
 
 // ---------- Kontrol ----------
 $('zIn').onclick = () => map.zoomIn();
