@@ -47,9 +47,10 @@ const ITBX_COLORS = {I:'#2e8b57',T:'#d4a017',B:'#e07b24',X:'#c0392b',N:'#c4ccd4'
 // URL Web App Google Apps Script (lihat google-apps-script/Code.gs). Kosongkan untuk memakai localStorage.
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbzWtiyPLEkY781GwHQwxJiabZJw6cRSh58MURYw4H2QwlIEOu0qcZdG_fwiW5SK5nHU/exec';
 const BASEMAPS = [
-  {id:'carto',name:'Peta terang (Carto)',url:'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',attr:'&copy; OpenStreetMap, &copy; CARTO',max:20},
+  // Basemap pertama = basemap awal saat halaman dibuka
+  {id:'sat',name:'Citra satelit (Esri)',url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',attr:'Tiles &copy; Esri, Maxar, Earthstar Geographics',max:19},
   {id:'osm',name:'OpenStreetMap',url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',attr:'&copy; OpenStreetMap contributors',max:19},
-  {id:'sat',name:'Citra satelit (Esri)',url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',attr:'Tiles &copy; Esri',max:19},
+  {id:'topo',name:'Peta topografi (Esri)',url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',attr:'Tiles &copy; Esri',max:19},
   {id:'none',name:'Tanpa basemap'}
 ];
 // ================ AKHIR KONFIGURASI ================
@@ -105,7 +106,7 @@ map.createPane('batasPane').style.zIndex = 450;
 const batasSvg = L.svg({padding:.3, pane:'batasPane'});
 L.control.scale({imperial:false, position:'bottomright'}).addTo(map);
 
-let tiles = null, tileOk = false, tileErr = 0, warned = false, bmId = 'carto';
+let tiles = null, tileOk = false, tileErr = 0, warned = false, bmId = BASEMAPS[0].id;
 function setBasemap(id){
   bmId = id;
   if (tiles) map.removeLayer(tiles);
@@ -219,6 +220,8 @@ const LYR = {
     L.geoJSON(poly, {renderer:batasSvg, style:{color:'#16324f', weight:1.4, dashArray:'5 4', fill:false, opacity:.9},
       onEachFeature:(f,l) => { const p = f.properties; l.bindTooltip(`<b>Blok ${esc(p.KODBLK || '-')}</b>${p.KODSWP ? ' · ' + esc(p.KODSWP) : ''}<br>${esc(p.NAMA || '')}${p.KECAMATAN ? ', ' + esc(p.KECAMATAN) : ''}${p.LUASHA ? '<br>' + Number(p.LUASHA).toLocaleString('id-ID') + ' ha' : ''}`, {sticky:true}); }}).addTo(g);
     // batas SWP: garis tegas
+    // garis putih di bawahnya agar tetap terlihat di atas citra satelit
+    L.geoJSON(swpL, {renderer:batasSvg, interactive:false, style:{color:'#ffffff', weight:6, opacity:.85}}).addTo(g);
     L.geoJSON(swpL, {renderer:batasSvg, interactive:false, style:{color:'#0b1f33', weight:3.2, opacity:1}}).addTo(g);
     // label kode blok
     fc.features.filter(f => f.properties.LEVEL === 'label').forEach(f => {
@@ -803,7 +806,7 @@ function toast(msg, ms = 4000){ const t = $('toast'); t.textContent = msg; t.hid
 
 // ---------- Mulai ----------
 map.setView([1.04, 104.39], 11);
-setBasemap('carto');
+setBasemap(BASEMAPS[0].id);
 renderActs();
 Store.init();
 { const h = location.hash.slice(1); setRdtr(CATALOG.some(c => c.id === h) ? h : CATALOG[0]?.id); }
