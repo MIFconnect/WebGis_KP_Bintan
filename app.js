@@ -656,8 +656,8 @@ const Store = {
   },
   async add(it){
     if (this.mode === 'sheet') {
-      // text/plain agar tidak memicu preflight CORS; Apps Script membaca e.postData.contents
-      await fetch(SHEET_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({...it, usul:JSON.stringify(it.usul || {})})});
+      // form-urlencoded (tanpa preflight CORS); Apps Script membaca e.parameter.data
+      await fetch(SHEET_URL, {method:'POST', mode:'no-cors', body:new URLSearchParams({data:JSON.stringify({...it, usul:JSON.stringify(it.usul || {})})})});
       const {kontak, ...pub} = it; this.items.push(pub); renderMsk();
       setTimeout(() => this.loadSheet(), 4000);
       return;
