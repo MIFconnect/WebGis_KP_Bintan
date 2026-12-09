@@ -242,6 +242,8 @@ input[type=checkbox],input[type=range]{accent-color:var(--brand)}
 .step::before{counter-increment:st;content:counter(st);position:absolute;left:18px;top:18px;width:32px;height:32px;border-radius:50%;background:#0f5a86;color:#fff;display:grid;place-items:center;font-weight:800}
 .step b{display:block;margin-bottom:4px}.step p{margin:0;color:var(--mute);font-size:14px}
 .lfoot{max-width:1160px;margin:36px auto 0;padding:20px 24px 32px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6}
+.dnote{background:#fff8e1;border:1px solid #f3cf63;border-left:5px solid #f59e0b;border-radius:12px;padding:14px 16px;color:#5c4400;font-size:14px;line-height:1.6}.dnote b{color:#8a4b00}
+.snote{flex:none;margin:0 12px 12px;background:#fff8e1;border:1px solid #f3cf63;border-radius:10px;padding:8px 10px;font-size:11.5px;line-height:1.45;color:#5c4400}.snote b{color:#8a4b00}
 .homeBtn{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font-weight:600;cursor:pointer;color:#0b3f60;font-size:13px}
 .homeBtn:hover{background:#f3f7ff}
 @media(max-width:860px){.hero-in{grid-template-columns:1fr;padding:36px 20px 44px}.feat,.steps{grid-template-columns:1fr}.sec{padding:32px 20px 4px}}
@@ -287,7 +289,7 @@ input[type=checkbox],input[type=range]{accent-color:var(--brand)}
    <div class="step"><b>Usulan tercatat</b><p>Usulan tampil sebagai titik di peta dan statusnya diperbarui setelah ditinjau.</p></div>
   </div>
  </section>
- <div class="lfoot">Informasi pada portal ini bersifat indikatif untuk keperluan konsultasi publik dan dapat berubah. Ketentuan yang mengikat adalah Peraturan Bupati tentang RDTR yang ditetapkan.</div>
+ <div class="lfoot"><div class="dnote"><b>Catatan penting: DRAFT per 09 Desember 2026, bukan dokumen resmi.</b><br>Seluruh informasi bersumber dari materi rancangan RDTR (bahan KP2, 09 Desember 2026) dan bersifat indikatif. Ketentuan yang mengikat adalah Peraturan Bupati tentang RDTR yang telah ditetapkan.</div></div>
 </div>
 <div class="app">
 <header>
@@ -352,6 +354,7 @@ input[type=checkbox],input[type=range]{accent-color:var(--brand)}
   <div id="mskList"></div>
   <div class="row" style="justify-content:flex-start"><button class="btn" id="mskCsv">Salin CSV</button><button class="btn" id="mskGeo" hidden>Unduh GeoJSON</button></div>
  </div>
+ <div class="snote"><b>DRAFT per 09 Desember 2026, bukan dokumen resmi.</b> Seluruh informasi bersumber dari materi rancangan RDTR (bahan KP2, 09 Desember 2026) dan bersifat indikatif. Ketentuan yang mengikat adalah Peraturan Bupati tentang RDTR yang telah ditetapkan.</div>
 </aside>
 <div class="mapwrap" id="mapwrap">
  <div id="map" aria-label="Peta RDTR"></div>
