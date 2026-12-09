@@ -865,4 +865,107 @@ document.addEventListener('click', e => {
 });
 $('homeBtn').onclick = () => showLanding(true);
 showLanding(!CATALOG.some(c => c.id === START_HASH));
+// ---------- Kartu WP di Beranda ----------
+const fmtN = (v, d = 0) => Number(v).toLocaleString('id-ID', {maximumFractionDigits:d, minimumFractionDigits:d});
+function wpCard(c){
+  const r = c.ringkasan; if (!r) return '';
+  const tot = r.komposisi.reduce((a, x) => a + x[1], 0) || 1;
+  const bar = r.komposisi.map(([k, v]) => `<i style="width:${(v / tot * 100).toFixed(3)}%;background:${colorOf(k)}" title="${esc(k)} ${fmtN(v / tot * 100, 1)}%"></i>`).join('');
+  const lg = r.komposisi.slice(0, 7).map(([k, v]) => `<span><i style="background:${colorOf(k)}"></i>${esc(k)} ${fmtN(v / tot * 100, 1)}%</span>`).join('');
+  return `<div class="wpc"><div class="wph"><span class="wptag">${esc(c.wp || 'WP')}</span><h3>${esc(c.nama.replace(/^RDTR\s+/, ''))}</h3>
+   <small>${r.swp} SWP · ${r.blok} blok · ${r.desa} desa/kelurahan</small></div>
+   <div class="wpb">${c.tujuan ? `<p class="tuj"><b>Tujuan:</b> ${esc(c.tujuan)}</p>` : ''}
+   <div class="tiles"><div class="tile"><b>${fmtN(r.luas)}</b><small>ha luas WP</small></div><div class="tile"><b>${r.subzona}</b><small>sub-zona</small></div><div class="tile"><b>${fmtN(r.poligon)}</b><small>poligon zona</small></div></div>
+   <div><div style="font-size:13px;margin-bottom:6px"><b>Komposisi pola ruang</b> · lindung ${fmtN(r.lindung, 1)}% · budi daya ${fmtN(r.budidaya, 1)}%</div><div class="cbar">${bar}</div><div class="clg">${lg}</div></div>
+   ${r.pusat.length ? `<ul>${r.pusat.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+   <div class="wpbtn"><button class="pb b" data-open="${esc(c.id)}">Peta</button><button class="pb g" data-pzopen="${esc(c.id)}">Peraturan Zonasi</button><button class="pb y" data-open="${esc(c.id)}" data-msk="1">Beri usulan</button></div></div></div>`;
+}
+$('wpCards').innerHTML = CATALOG.map(wpCard).join('');
+
+// ---------- Halaman Peraturan Zonasi ----------
+const KBLI_CAT = [['A','01','03','Pertanian, Kehutanan dan Perikanan'],['B','05','09','Pertambangan dan Penggalian'],['C','10','33','Industri Pengolahan'],['D','35','35','Listrik, Gas, Uap'],['E','36','39','Air, Limbah dan Daur Ulang'],['F','41','43','Konstruksi'],['G','45','47','Perdagangan Besar dan Eceran'],['H','49','53','Pengangkutan dan Pergudangan'],['I','55','56','Akomodasi dan Makan Minum'],['J','58','63','Informasi dan Komunikasi'],['K','64','66','Jasa Keuangan dan Asuransi'],['L','68','68','Real Estat'],['M','69','75','Jasa Profesional, Ilmiah dan Teknis'],['N','77','82','Jasa Persewaan dan Penunjang Usaha'],['O','84','84','Administrasi Pemerintahan'],['P','85','85','Jasa Pendidikan'],['Q','86','88','Kesehatan dan Kegiatan Sosial'],['R','90','93','Kesenian, Hiburan dan Rekreasi'],['S','94','96','Jasa Lainnya'],['T','97','98','Rumah Tangga'],['U','99','99','Badan Internasional']];
+const SINONIM = {warung:['eceran','rumah makan','warung'], toko:['eceran'], bengkel:['reparasi','perawatan'], kos:['pondok','akomodasi','kos'], kost:['pondok','akomodasi'], kafe:['minuman','kafe'], cafe:['minuman'], restoran:['restoran','rumah makan'], laundry:['pencucian','binatu'], salon:['pangkas','kecantikan'], apotek:['farmasi','apotek'], klinik:['klinik','praktik'], sekolah:['pendidikan'], hotel:['hotel'], gudang:['pergudangan']};
+const kbliCat = k => { const g = String(k).slice(0, 2); const c = KBLI_CAT.find(x => g >= x[1] && g <= x[2]); return c ? c[0] : '?'; };
+let pzTab = 'itbx', pzLimit = 300, pzF = {pzQ:'', pzCat:'', pzSz:'', pzSt:''};
+function szName(){ const m = {}; pola.features.forEach(f => { const k = code(f); if (k && !m[k]) m[k] = val(f, 'namszn') || ''; }); return m; }
+function codeTip(v){ if (!v || v === '-') return 'Tidak ada ketentuan'; if (v === 'I') return 'Diizinkan'; if (v === 'X') return 'Tidak diizinkan';
+  return v.split(',').map(t => t.trim()).map(t => `${t}: ${(IT && IT.legend && IT.legend[t]) || (t[0] === 'B' ? 'Bersyarat' : 'Terbatas')}`).join('\n'); }
+async function openPZ(id){
+  if (id && id !== curId) await setRdtr(id);
+  $('pzRdtr').innerHTML = CATALOG.map(c => `<option value="${esc(c.id)}"${c.id === curId ? ' selected' : ''}>${esc(c.nama)}</option>`).join('');
+  const c = CATALOG.find(x => x.id === curId);
+  $('pzTitle').textContent = 'Peraturan Zonasi · ' + (c ? c.nama.replace(/^RDTR\s+/, '') : '');
+  const nInt = Object.values(S.meta?.intensitas || {}).filter(v => v && v.KDB != null).length;
+  $('pzMeta').textContent = `${fmtN(IT ? IT.rows.length : 0)} kegiatan KBLI · ${IT ? IT.cols.length : 0} sub-zona · ${nInt} sub-zona dengan ketentuan intensitas`;
+  $('pzPage').hidden = false; pzLimit = 300; renderPZ();
+}
+function setPZTab(t){ pzTab = t; document.querySelectorAll('#pzTabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.pz === t)); renderPZ(); }
+function renderPZ(){
+  const B = $('pzBody'), nm = szName();
+  const sz = k => `<span class="szc"><i style="background:${colorOf(k)}"></i>${esc(k)}</span>`;
+  if (!IT) { B.innerHTML = '<p class="note">Data peraturan zonasi belum tersedia untuk RDTR ini.</p>'; return; }
+  if (pzTab === 'itbx') {
+    if (!$('pzQ')) {
+      B.innerHTML = `<div class="pzf"><div><label for="pzQ">Cari kegiatan / KBLI</label><input class="txt" id="pzQ" placeholder="mis. warung, 47111, bengkel"></div>
+       <div><label for="pzCat">Kategori KBLI</label><select id="pzCat"><option value="">Semua kategori</option>${KBLI_CAT.map(c => `<option value="${c[0]}">${c[0]} · ${esc(c[3])}</option>`).join('')}</select></div>
+       <div><label for="pzSz">Sub-zona acuan filter</label><select id="pzSz"><option value="">–</option>${IT.cols.map(k => `<option>${esc(k)}</option>`).join('')}</select></div>
+       <div><label for="pzSt">Status pada sub-zona acuan</label><select id="pzSt"><option value="">Semua</option><option value="I">Diizinkan (I)</option><option value="T">Terbatas (T)</option><option value="B">Bersyarat (B)</option><option value="X">Tidak diizinkan (X)</option></select></div></div>
+       <div class="pzleg"><span><span class="c cI">I</span>Diizinkan</span><span><span class="c cT">T1</span>Terbatas</span><span><span class="c cB">B1</span>Bersyarat</span><span><span class="c cX">X</span>Tidak diizinkan</span><span class="note" style="margin:0">· Arahkan kursor ke sel untuk keterangan kode. Klik nama sub-zona untuk menjadikannya acuan.</span></div>
+       <p class="note" id="pzN"></p><div class="mx" id="pzMx"></div>`;
+      Object.keys(pzF).forEach(id => $(id).value = pzF[id]);
+      ['pzQ','pzCat','pzSz','pzSt'].forEach(id => $(id).addEventListener(id === 'pzQ' ? 'input' : 'change', () => { pzLimit = 300; drawMx(); }));
+    }
+    drawMx(); return;
+  }
+  const keep = B.querySelector('#pzQ'); if (keep) { Object.keys(pzF).forEach(id => pzF[id] = $(id).value); B.innerHTML = ''; }
+  const cols = IT.cols;
+  if (pzTab === 'ring') {
+    const ha = {}; pola.features.forEach(f => { const k = code(f); ha[k] = (ha[k] || 0) + (+f.properties.LUASHA || 0); });
+    B.innerHTML = `<div class="mx" style="max-height:none"><table class="pzt2"><thead><tr><th>Sub-zona</th><th>Nama</th><th class="n">Luas (ha)</th><th class="n">I</th><th class="n">T</th><th class="n">B</th><th class="n">X</th><th class="n">KDB</th><th class="n">KLB</th><th class="n">KDH</th></tr></thead><tbody>${cols.map((k, j) => {
+      const n = {I:0,T:0,B:0,X:0,N:0}; IT.vals.forEach(r => n[itbxCat(r[j])]++); const t = (S.meta.intensitas || {})[k] || {};
+      return `<tr><td>${sz(k)}</td><td>${esc(nm[k] || '')}</td><td class="n">${ha[k] ? fmtN(ha[k], 1) : '-'}</td><td class="n cI">${n.I}</td><td class="n cT">${n.T}</td><td class="n cB">${n.B}</td><td class="n cX">${n.X}</td><td class="n">${t.KDB ?? '-'}${t.KDB != null ? '%' : ''}</td><td class="n">${t.KLB ?? '-'}</td><td class="n">${t.KDH ?? '-'}${t.KDH != null ? '%' : ''}</td></tr>`; }).join('')}</tbody></table></div>`;
+  } else if (pzTab === 'int') {
+    const I = S.meta.intensitas || {};
+    B.innerHTML = `<p class="note">Ketentuan intensitas pemanfaatan ruang per sub-zona (lampiran Intensitas Pemanfaatan Ruang).</p><div class="mx" style="max-height:none"><table class="pzt2"><thead><tr><th>Sub-zona</th><th>Nama</th><th class="n">KDB maks. (%)</th><th class="n">KLB maks.</th><th class="n">KDH min. (%)</th></tr></thead><tbody>${Object.keys(I).map(k => `<tr><td>${sz(k)}</td><td>${esc(nm[k] || '')}</td><td class="n">${I[k].KDB ?? '-'}</td><td class="n">${I[k].KLB ?? '-'}</td><td class="n">${I[k].KDH ?? '-'}</td></tr>`).join('')}</tbody></table></div>`;
+  } else if (pzTab === 'tb') {
+    const T = S.meta.tatabangunan || {}, fj = ['Arteri Primer','Kolektor','Lokal','Lingkungan'];
+    B.innerHTML = `<p class="note">Ketinggian bangunan maksimum menurut fungsi jalan di depan persil (lampiran Tata Bangunan).</p><div class="mx" style="max-height:none"><table class="pzt2"><thead><tr><th rowspan="2">Sub-zona</th><th rowspan="2">Nama</th>${fj.map(f => `<th colspan="2" style="text-align:center">${f}</th>`).join('')}</tr><tr>${fj.map(() => '<th class="n">Tinggi (m)</th><th class="n">Lantai</th>').join('')}</tr></thead><tbody>${Object.keys(T).map(k => `<tr><td>${sz(k)}</td><td>${esc(nm[k] || '')}</td>${fj.map((f, i) => `<td class="n">${T[k].tinggi?.[i] ?? '-'}</td><td class="n">${T[k].lantai?.[i] ?? '-'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  } else if (pzTab === 'sar') {
+    const c = CATALOG.find(x => x.id === curId), l = c && c.lampiran.find(x => /Sarana/i.test(x.nama));
+    B.innerHTML = l ? `<p class="note">Ketentuan sarana dan prasarana minimal (halaman lampiran RDTR).${topLevel ? ` <a href="${encodeURI(l.pdf)}" target="_blank" rel="noopener">Buka PDF asli</a>` : ''}</p>` + l.pages.map((p, k) => `<img src="${encodeURI(p)}" alt="${esc(l.nama)} halaman ${k + 1}" loading="lazy" style="width:100%;max-width:1100px;display:block;margin:10px auto;border:1px solid var(--line);border-radius:8px">`).join('') : '<p class="note">Lampiran sarpras minimal belum tersedia.</p>';
+  } else if (pzTab === 'khs') {
+    const g = {}; pola.features.forEach(f => { const v = f.properties.KTNKHS; if (!v) return; v.split(/[;,]/).map(x => x.trim()).filter(Boolean).forEach(x0 => { const x = x0.charAt(0).toUpperCase() + x0.slice(1).replace(/\b(Di|Dalam|Luar)\b/g, w => w.toLowerCase()); const o = g[x] = g[x] || {n:0, ha:0, sz:new Set()}; o.n++; o.ha += +f.properties.LUASHA || 0; o.sz.add(code(f)); }); });
+    const ks = Object.keys(g).sort((a, b) => g[b].ha - g[a].ha);
+    B.innerHTML = ks.length ? `<p class="note">Ketentuan khusus yang berlaku di atas zona (tumpang susun), dari atribut basis data RDTR.</p><div class="mx" style="max-height:none"><table class="pzt2"><thead><tr><th>Ketentuan khusus</th><th class="n">Poligon</th><th class="n">Luas (ha)</th><th>Sub-zona terdampak</th></tr></thead><tbody>${ks.map(k => `<tr><td><b>${esc(k)}</b></td><td class="n">${g[k].n}</td><td class="n">${fmtN(g[k].ha, 1)}</td><td>${[...g[k].sz].sort().map(sz).join(' ')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="note">Tidak ada ketentuan khusus pada data ini.</p>';
+  } else if (pzTab === 'kode') {
+    const L = IT.legend || {};
+    B.innerHTML = `<p class="note">Keterangan kode pada Matriks ITBX.</p><div class="mx" style="max-height:none"><table class="pzt2"><thead><tr><th style="width:90px">Kode</th><th>Keterangan</th></tr></thead><tbody>${Object.keys(L).sort((a, b) => a.localeCompare(b, 'id', {numeric:true})).map(k => `<tr><td><span class="c ${'c' + itbxCat(k)}" style="display:inline-grid;place-items:center;min-width:30px;height:22px;border-radius:5px;font-weight:700">${esc(k)}</span></td><td>${esc(L[k])}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+}
+function drawMx(){
+  const q = $('pzQ').value.trim().toLowerCase(), cat = $('pzCat').value, szf = $('pzSz').value, st = $('pzSt').value;
+  const j0 = szf ? IT.cols.indexOf(szf) : -1;
+  const idx = []; IT.rows.forEach((r, i) => {
+    if (q) { const t = (r[0] + ' ' + r[1]).toLowerCase(); if (!t.includes(q) && !(SINONIM[q] || []).some(w => t.includes(w))) return; }
+    if (cat && kbliCat(r[0]) !== cat) return;
+    if (j0 >= 0 && st && itbxCat(IT.vals[i][j0]) !== st) return;
+    idx.push(i);
+  });
+  $('pzN').textContent = `${fmtN(idx.length)} kegiatan ditampilkan${idx.length > pzLimit ? ` (${pzLimit} pertama)` : ''}.`;
+  const head = `<tr><th class="k">Kegiatan (KBLI 2025)</th>${IT.cols.map((k, j) => `<th class="v${j === j0 ? ' hl' : ''}" data-szc="${esc(k)}" style="cursor:pointer" title="${esc(k)}">${esc(k)}<span class="sw" style="background:${colorOf(k)}"></span></th>`).join('')}</tr>`;
+  const body = idx.slice(0, pzLimit).map(i => { const r = IT.rows[i];
+    return `<tr><td class="k"><small>${esc(r[0])}</small>${esc(r[1])}</td>${IT.vals[i].map((v, j) => `<td class="c${itbxCat(v)}${j === j0 ? ' hl' : ''}" title="${esc(IT.cols[j] + ' · ' + codeTip(v))}">${esc(v || '-')}</td>`).join('')}</tr>`; }).join('');
+  $('pzMx').innerHTML = `<table><thead>${head}</thead><tbody>${body}</tbody></table>` + (idx.length > pzLimit ? `<button class="btn more" id="pzMore">Tampilkan ${fmtN(Math.min(300, idx.length - pzLimit))} kegiatan lagi</button>` : '');
+}
+document.addEventListener('click', e => {
+  const t = e.target;
+  const o = t.closest('[data-pzopen]'); if (o) { openPZ(o.dataset.pzopen); return; }
+  const tb = t.closest('[data-pz]'); if (tb) { setPZTab(tb.dataset.pz); return; }
+  if (t.closest('#pzMore')) { pzLimit += 300; drawMx(); return; }
+  const h = t.closest('[data-szc]'); if (h && $('pzSz')) { $('pzSz').value = $('pzSz').value === h.dataset.szc ? '' : h.dataset.szc; drawMx(); }
+});
+$('pzBtn').onclick = () => openPZ(curId);
+$('pzBack').onclick = () => { $('pzPage').hidden = true; };
+$('pzRdtr').onchange = async () => { $('pzBody').innerHTML = ''; pzF.pzSz = ''; await openPZ($('pzRdtr').value); };
+
 }
