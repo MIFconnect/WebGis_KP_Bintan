@@ -45,7 +45,7 @@ const ITBX_COLORS = {I:'#2e8b57',T:'#d4a017',B:'#e07b24',X:'#c0392b',N:'#c4ccd4'
 // Tempat menyimpan masukan. Di pratinjau Claude memakai database bersama; di hosting sendiri memakai localStorage browser.
 // Untuk mengumpulkan masukan secara terpusat di hosting sendiri (mis. GitHub Pages), isi SHEET_URL dengan
 // URL Web App Google Apps Script (lihat google-apps-script/Code.gs). Kosongkan untuk memakai localStorage.
-const SHEET_URL = '';
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbzWtiyPLEkY781GwHQwxJiabZJw6cRSh58MURYw4H2QwlIEOu0qcZdG_fwiW5SK5nHU/exec';
 const BASEMAPS = [
   {id:'carto',name:'Peta terang (Carto)',url:'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',attr:'&copy; OpenStreetMap, &copy; CARTO',max:20},
   {id:'osm',name:'OpenStreetMap',url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',attr:'&copy; OpenStreetMap contributors',max:19},
@@ -630,7 +630,8 @@ const LKEY = 'rdtr-masukan-v1';
 const Store = {
   mode:'local', items:[], db:null,
   init(){
-    if (SHEET_URL) { this.mode = 'sheet'; return this.loadSheet(); }
+    const inClaude = window.claude && typeof window.claude.use === 'function';
+    if (SHEET_URL && !inClaude) { this.mode = 'sheet'; return this.loadSheet(); }
     try { this.items = JSON.parse(localStorage.getItem(LKEY) || '[]'); } catch { this.items = []; }
     renderMsk();
     if (window.claude && typeof window.claude.use === 'function') {
