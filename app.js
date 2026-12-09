@@ -741,6 +741,7 @@ function openMsk(ll){
   $('mSzn').innerHTML = Object.keys(szn).sort((p, q) => p.localeCompare(q, 'id', {numeric:true})).map(k => `<option value="${esc(k)}">${esc(k)} · ${esc(szn[k])}</option>`).join('');
   try { const n = localStorage.getItem('rdtr-nama'); if (n && !$('mNama').value) $('mNama').value = n; } catch {}
   $('fFile').hidden = Store.mode !== 'sheet';
+  $('mRdtr').textContent = 'Usulan untuk: ' + ($('rdtrSel').selectedOptions[0]?.textContent || '');
   $('mErr').textContent = '';
   $('mskDlg').hidden = false;
   const b = BASEMAPS.find(x => x.id === bmId && x.url) || BASEMAPS.find(x => x.id === 'osm');
@@ -841,17 +842,27 @@ map.setView([1.04, 104.39], 11);
 setBasemap(BASEMAPS[0].id);
 renderActs();
 Store.init();
-{ const h = location.hash.slice(1); setRdtr(CATALOG.some(c => c.id === h) ? h : CATALOG[0]?.id); }
+const START_HASH = location.hash.slice(1);
+{ const h = START_HASH; setRdtr(CATALOG.some(c => c.id === h) ? h : CATALOG[0]?.id); }
 // ---------- Halaman depan ----------
-$('landRdtr').innerHTML = CATALOG.map(c => `<button class="rcard" data-open="${esc(c.id)}"><b>${esc(c.nama)}</b><small>${esc(c.wilayah || '')}</small><span>Buka peta →</span></button>`).join('');
+$('landRdtr').innerHTML = CATALOG.map(c => `<div class="rcard"><b>${esc(c.nama)}</b><small>${esc(c.wilayah || '')}</small>
+  <div class="ract"><button class="rbtn" data-open="${esc(c.id)}">Lihat peta</button><button class="rbtn y" data-open="${esc(c.id)}" data-msk="1">Beri usulan</button></div></div>`).join('');
 function showLanding(on){ $('landing').hidden = !on; if (!on) setTimeout(() => map.invalidateSize(), 30); }
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-open]'); if (!b || !$('landing').contains(b)) return;
-  const id = b.dataset.open;
-  if (id && id !== curId) { location.hash = id; }
+async function goRdtr(id, msk){
+  if (id && id !== curId) { await setRdtr(id); }
   showLanding(false);
-  if (b.dataset.msk) { document.querySelector('[data-tab="msk"]')?.click(); }
+  if (msk) { document.querySelector('[data-tab="msk"]')?.click(); setTimeout(() => openMsk(map.getCenter()), 400); }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-open],[data-pick]'); if (!b || !$('landing').contains(b)) return;
+  if (b.dataset.pick) { // "Sampaikan Usulan": minta pengguna memilih RDTR dulu
+    const box = $('landPick'); box.scrollIntoView({behavior:'smooth', block:'center'});
+    box.classList.remove('flash'); void box.offsetWidth; box.classList.add('flash');
+    $('landPickT').textContent = 'Pilih RDTR yang ingin Anda beri usulan';
+    return;
+  }
+  goRdtr(b.dataset.open || curId, !!b.dataset.msk);
 });
 $('homeBtn').onclick = () => showLanding(true);
-showLanding(!location.hash);
+showLanding(!CATALOG.some(c => c.id === START_HASH));
 }

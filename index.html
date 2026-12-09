@@ -224,10 +224,12 @@ input[type=checkbox],input[type=range]{accent-color:var(--brand)}
 .hbtn.o{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.4)}.hbtn.o:hover{background:rgba(255,255,255,.2)}
 .hcard{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:18px;backdrop-filter:blur(4px)}
 .hcard h3{margin:0 0 10px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
-.rcard{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:0;border-radius:14px;padding:14px 16px;margin-top:10px;cursor:pointer;font-family:inherit;box-shadow:0 4px 14px rgba(0,0,0,.15);transition:transform .15s}
-.rcard:hover{transform:translateY(-2px)}
+.rcard{background:#fff;color:var(--ink);border-radius:14px;padding:14px 16px;margin-top:10px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.ract{display:flex;gap:8px;margin-top:10px}
+.rbtn{flex:1;border:1px solid #cfdbe8;background:#fff;color:#0b3f60;border-radius:10px;padding:9px 10px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}.rbtn:hover{background:#f1f6fb}
+.rbtn.y{background:#ffd43b;border-color:#ffd43b;color:#1d1d1d}.rbtn.y:hover{background:#ffcc00}
+.hcard.flash{animation:fl 1.2s ease 2}@keyframes fl{50%{box-shadow:0 0 0 6px rgba(255,212,59,.7)}}
 .rcard b{display:block;font-size:15px;color:#0b3f60}.rcard small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
-.rcard span{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:#0f5a86}
 .sec{max-width:1160px;margin:0 auto;padding:44px 24px 8px}
 .sec h2{font-size:24px;margin:0 0 6px;color:#0b3f60;text-transform:none;letter-spacing:-.01em}
 .sec>p{color:var(--mute);margin:0 0 20px}
@@ -261,10 +263,10 @@ input[type=checkbox],input[type=range]{accent-color:var(--brand)}
    <p>Lihat rencana pola ruang, struktur ruang, intensitas bangunan, dan kegiatan yang diizinkan di setiap zona. Sampaikan usulan Anda langsung di peta, tanpa registrasi.</p>
    <div class="hcta">
     <button class="hbtn y" data-open="">Buka Peta RDTR</button>
-    <button class="hbtn o" data-open="" data-msk="1">Sampaikan Usulan</button>
+    <button class="hbtn o" data-pick="1">Sampaikan Usulan</button>
    </div>
   </div>
-  <div class="hcard"><h3>Pilih wilayah perencanaan</h3><div id="landRdtr"></div></div>
+  <div class="hcard" id="landPick"><h3 id="landPickT">Pilih wilayah perencanaan</h3><div id="landRdtr"></div></div>
  </div></section>
  <section class="sec">
   <h2>Yang bisa Anda lakukan</h2><p>Semua informasi diambil dari basis data dan lampiran RDTR.</p>
@@ -382,7 +384,7 @@ input[type=checkbox],input[type=range]{accent-color:var(--brand)}
 <div class="dlg" id="mskDlg" hidden><div class="fdlg">
  <form id="mskForm" novalidate>
  <div class="fhead"><h3>Formulir Usulan Masyarakat</h3><button type="button" class="fx" id="mskX" aria-label="Tutup">&times;</button></div>
- <p class="fsub">Tanpa registrasi. Kolom bertanda <b>*</b> wajib diisi.</p>
+ <p class="fsub"><b id="mRdtr" style="color:#0f5a86"></b><br>Tanpa registrasi. Kolom bertanda <b>*</b> wajib diisi.</p>
  <div class="fwarn"><b>Dilarang</b> mencantumkan NIK, nomor telepon, alamat rumah lengkap, atau data pribadi sensitif lainnya pada formulir ini.</div>
  <label for="mNama">Nama Pengusul *</label><input class="txt" id="mNama" autocomplete="name" placeholder="Nama Anda atau nama kelompok">
  <label for="mInstansi">Instansi / Daerah Tempat Tinggal *</label><input class="txt" id="mInstansi" placeholder="Contoh: Kecamatan Bintan Utara / RT 04 Kelurahan Tanjung Uban Kota">
