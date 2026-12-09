@@ -22,7 +22,7 @@
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow:hidden}
 button,input,select{font:inherit;color:inherit}
-.app{display:grid;grid-template-rows:auto 1fr;height:100vh;height:100dvh}
+.app{display:grid;grid-template-rows:auto auto 1fr;height:100vh;height:100dvh}
 header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line)}
 .logo{width:30px;height:30px;flex:none}
 header h1{font-size:17px;margin:0;font-weight:700;line-height:1.1}
@@ -146,7 +146,7 @@ table.tb{border-collapse:collapse;width:100%;font-size:14px}table.tb th,table.tb
 .fsubmit:hover{background:#ffd60a}.fsubmit:disabled{opacity:.6;cursor:wait}
 .fcancel{width:100%;margin-top:8px}
 
-.fs .app{grid-template-rows:0 1fr}.fs header:first-child{display:none}.fs main{grid-template-columns:0 1fr}.fs aside{display:none}
+.fs .app{grid-template-rows:auto 0 1fr}.fs .app>header{display:none}.fs main{grid-template-columns:0 1fr}.fs aside{display:none}
 @media(max-width:760px){
  #menuBtn{display:grid;width:44px;height:44px;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
  .badge{display:none}
@@ -208,7 +208,7 @@ input[type=checkbox],input[type=range]{accent-color:var(--brand)}
 .dlg>div{border-radius:18px;box-shadow:0 20px 50px rgba(18,30,50,.25)}
 
 /* ====== Halaman depan ====== */
-.land{position:fixed;inset:0;z-index:3000;overflow:auto;background:#f5f8fb;color:var(--ink)}
+.land{padding-bottom:48px;position:fixed;inset:0;z-index:3000;overflow:auto;background:#f5f8fb;color:var(--ink)}
 .land-top{display:flex;align-items:center;gap:12px;padding:14px 24px;max-width:1160px;margin:0 auto}
 .land-top b{font-size:15px;color:#0b3f60}.land-top small{display:block;color:var(--mute);font-size:12px;font-weight:500}
 .land-top .sp{flex:1}
@@ -244,6 +244,7 @@ input[type=checkbox],input[type=range]{accent-color:var(--brand)}
 .lfoot{max-width:1160px;margin:36px auto 0;padding:20px 24px 32px;border-top:1px solid var(--line);color:var(--mute);font-size:13px;line-height:1.6}
 .dnote{background:#fff8e1;border:1px solid #f3cf63;border-left:5px solid #f59e0b;border-radius:12px;padding:14px 16px;color:#5c4400;font-size:14px;line-height:1.6}.dnote b{color:#8a4b00}
 .snote{flex:none;margin:0 12px 12px;background:#fff8e1;border:1px solid #f3cf63;border-radius:10px;padding:8px 10px;font-size:11.5px;line-height:1.45;color:#5c4400}.snote b{color:#8a4b00}
+.dbar{background:#fff4cc;border-bottom:1px solid #f3cf63;color:#5c4400;font-size:12.5px;line-height:1.45;padding:6px 18px;text-align:center}.dbar b{color:#9a3d00}
 .homeBtn{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font-weight:600;cursor:pointer;color:#0b3f60;font-size:13px}
 .homeBtn:hover{background:#f3f7ff}
 @media(max-width:860px){.hero-in{grid-template-columns:1fr;padding:36px 20px 44px}.feat,.steps{grid-template-columns:1fr}.sec{padding:32px 20px 4px}}
@@ -252,6 +253,7 @@ input[type=checkbox],input[type=range]{accent-color:var(--brand)}
 </head>
 <body>
 <div class="land" id="landing" hidden>
+ <div class="dbar"><b>DRAFT per 09 Desember 2026, bukan dokumen resmi.</b> Seluruh informasi bersumber dari materi rancangan RDTR (bahan KP2, 09 Desember 2026) dan bersifat indikatif. Ketentuan yang mengikat adalah Peraturan Bupati tentang RDTR yang telah ditetapkan.</div>
  <div class="land-top">
   <svg width="38" height="38" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f5a86"/><rect x="5" y="5" width="10" height="9" fill="#f5c842"/><rect x="17" y="5" width="10" height="13" fill="#e4572e"/><rect x="5" y="16" width="10" height="11" fill="#7ccf6a"/><rect x="17" y="20" width="10" height="7" fill="#b07cd8"/></svg>
   <div><b>Konsultasi Publik RDTR</b><small>Kabupaten Bintan, Provinsi Kepulauan Riau</small></div>
@@ -289,9 +291,10 @@ input[type=checkbox],input[type=range]{accent-color:var(--brand)}
    <div class="step"><b>Usulan tercatat</b><p>Usulan tampil sebagai titik di peta dan statusnya diperbarui setelah ditinjau.</p></div>
   </div>
  </section>
- <div class="lfoot"><div class="dnote"><b>Catatan penting: DRAFT per 09 Desember 2026, bukan dokumen resmi.</b><br>Seluruh informasi bersumber dari materi rancangan RDTR (bahan KP2, 09 Desember 2026) dan bersifat indikatif. Ketentuan yang mengikat adalah Peraturan Bupati tentang RDTR yang telah ditetapkan.</div></div>
+ 
 </div>
 <div class="app">
+<div class="dbar"><b>DRAFT per 09 Desember 2026, bukan dokumen resmi.</b> Seluruh informasi bersumber dari materi rancangan RDTR (bahan KP2, 09 Desember 2026) dan bersifat indikatif. Ketentuan yang mengikat adalah Peraturan Bupati tentang RDTR yang telah ditetapkan.</div>
 <header>
  <button id="menuBtn" aria-label="Buka panel layer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f5a86"/><rect x="5" y="5" width="10" height="9" fill="#f5c842"/><rect x="17" y="5" width="10" height="13" fill="#e4572e"/><rect x="5" y="16" width="10" height="11" fill="#7ccf6a"/><rect x="17" y="20" width="10" height="7" fill="#b07cd8"/></svg>
@@ -354,7 +357,6 @@ input[type=checkbox],input[type=range]{accent-color:var(--brand)}
   <div id="mskList"></div>
   <div class="row" style="justify-content:flex-start"><button class="btn" id="mskCsv">Salin CSV</button><button class="btn" id="mskGeo" hidden>Unduh GeoJSON</button></div>
  </div>
- <div class="snote"><b>DRAFT per 09 Desember 2026, bukan dokumen resmi.</b> Seluruh informasi bersumber dari materi rancangan RDTR (bahan KP2, 09 Desember 2026) dan bersifat indikatif. Ketentuan yang mengikat adalah Peraturan Bupati tentang RDTR yang telah ditetapkan.</div>
 </aside>
 <div class="mapwrap" id="mapwrap">
  <div id="map" aria-label="Peta RDTR"></div>
