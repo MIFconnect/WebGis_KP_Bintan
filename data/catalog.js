@@ -52,8 +52,8 @@ window.RDTR_CATALOG=[
     ]
    },
    {
-    "nama": "Tabel ITBX",
-    "pdf": "lampiran/tanjunguban/09.12.2026_ITBX RDTR Kawasan Perkotaan Tanjung Uban.pdf",
+    "nama": "Tabel ITBX (10.12.2026)",
+    "pdf": "lampiran/tanjunguban/10.12.2026_PZ RDTR Tanjung Uban.pdf",
     "pages": []
    }
   ],
@@ -251,8 +251,8 @@ window.RDTR_CATALOG=[
     ]
    },
    {
-    "nama": "Tabel ITBX",
-    "pdf": "lampiran/tembeling/09.12.2026_ITBX RDTR Kawasan Perkotaan Tembeling Tanjung.pdf",
+    "nama": "Tabel ITBX (10.12.2026)",
+    "pdf": "lampiran/tembeling/10.12.2026_PZ RDTR Tembeling Tanjung.pdf",
     "pages": []
    }
   ],

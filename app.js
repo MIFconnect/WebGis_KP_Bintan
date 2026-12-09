@@ -967,7 +967,7 @@ async function openPZ(id){
   const c = CATALOG.find(x => x.id === curId);
   $('pzTitle').textContent = 'Peraturan Zonasi · ' + (c ? c.nama.replace(/^RDTR\s+/, '') : '');
   const nInt = Object.values(S.meta?.intensitas || {}).filter(v => v && v.KDB != null).length;
-  $('pzMeta').textContent = `${fmtN(IT ? IT.rows.length : 0)} kegiatan KBLI · ${IT ? IT.cols.length : 0} sub-zona · ${nInt} sub-zona dengan ketentuan intensitas`;
+  $('pzMeta').textContent = `${fmtN(IT ? IT.rows.length : 0)} kegiatan KBLI · ${IT ? IT.cols.length : 0} sub-zona · ${nInt} sub-zona dengan ketentuan intensitas${IT && IT.sumber ? ' · ITBX: ' + IT.sumber.replace(/\.pdf$/i, '') : ''}`;
   $('pzPage').hidden = false; pzLimit = 300; renderPZ();
 }
 function setPZTab(t){ pzTab = t; document.querySelectorAll('#pzTabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.pz === t)); renderPZ(); }
@@ -1010,7 +1010,7 @@ function renderPZ(){
     B.innerHTML = ks.length ? `<p class="note">Ketentuan khusus yang berlaku di atas zona (tumpang susun), dari atribut basis data RDTR.</p><div class="mx" style="max-height:none"><table class="pzt2"><thead><tr><th>Ketentuan khusus</th><th class="n">Poligon</th><th class="n">Luas (ha)</th><th>Sub-zona terdampak</th></tr></thead><tbody>${ks.map(k => `<tr><td><b>${esc(k)}</b></td><td class="n">${g[k].n}</td><td class="n">${fmtN(g[k].ha, 1)}</td><td>${[...g[k].sz].sort().map(sz).join(' ')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="note">Tidak ada ketentuan khusus pada data ini.</p>';
   } else if (pzTab === 'kode') {
     const L = IT.legend || {};
-    B.innerHTML = `<p class="note">Keterangan kode pada Matriks ITBX.</p><div class="mx" style="max-height:none"><table class="pzt2"><thead><tr><th style="width:90px">Kode</th><th>Keterangan</th></tr></thead><tbody>${Object.keys(L).sort((a, b) => a.localeCompare(b, 'id', {numeric:true})).map(k => `<tr><td><span class="c ${'c' + itbxCat(k)}" style="display:inline-grid;place-items:center;min-width:30px;height:22px;border-radius:5px;font-weight:700">${esc(k)}</span></td><td>${esc(L[k])}</td></tr>`).join('')}</tbody></table></div>`;
+    B.innerHTML = `<p class="note">Keterangan kode pada Matriks ITBX${IT.sumber ? ' (sumber: ' + esc(IT.sumber.replace(/\.pdf$/i, '')) + ')' : ''}.</p><div class="mx" style="max-height:none"><table class="pzt2"><thead><tr><th style="width:90px">Kode</th><th>Keterangan</th></tr></thead><tbody>${Object.keys(L).sort((a, b) => a.localeCompare(b, 'id', {numeric:true})).map(k => `<tr><td><span class="c ${'c' + itbxCat(k)}" style="display:inline-grid;place-items:center;min-width:30px;height:22px;border-radius:5px;font-weight:700">${esc(k)}</span></td><td>${esc(L[k])}</td></tr>`).join('')}</tbody></table></div>`;
   }
 }
 function drawMx(){
