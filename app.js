@@ -43,7 +43,9 @@ const ITBX_NAMES = {I:'Diizinkan',T:'Terbatas',B:'Bersyarat',X:'Tidak diizinkan'
 const ITBX_COLORS = {I:'#2e8b57',T:'#d4a017',B:'#e07b24',X:'#c0392b',N:'#c4ccd4'};
 
 // Tempat menyimpan masukan. Di pratinjau Claude memakai database bersama; di hosting sendiri memakai localStorage browser.
-// Untuk menyimpan ke server Anda, ganti fungsi Store.add dan Store.init (misalnya kirim ke API/Google Sheets/Supabase).
+// Untuk mengumpulkan masukan secara terpusat di hosting sendiri (mis. GitHub Pages), isi SHEET_URL dengan
+// URL Web App Google Apps Script (lihat google-apps-script/Code.gs). Kosongkan untuk memakai localStorage.
+const SHEET_URL = '';
 const BASEMAPS = [
   {id:'carto',name:'Peta terang (Carto)',url:'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',attr:'&copy; OpenStreetMap, &copy; CARTO',max:20},
   {id:'osm',name:'OpenStreetMap',url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',attr:'&copy; OpenStreetMap contributors',max:19},
@@ -628,6 +630,7 @@ const LKEY = 'rdtr-masukan-v1';
 const Store = {
   mode:'local', items:[], db:null,
   init(){
+    if (SHEET_URL) { this.mode = 'sheet'; return this.loadSheet(); }
     try { this.items = JSON.parse(localStorage.getItem(LKEY) || '[]'); } catch { this.items = []; }
     renderMsk();
     if (window.claude && typeof window.claude.use === 'function') {
@@ -639,7 +642,22 @@ const Store = {
       }).catch(() => {});
     }
   },
+  async loadSheet(){
+    try {
+      const r = await fetch(SHEET_URL + '?t=' + Date.now());
+      const j = await r.json();
+      this.items = (j.items || []).map(m => typeof m.usul === 'string' ? {...m, usul:(() => { try { return JSON.parse(m.usul || '{}'); } catch { return {}; } })()} : m);
+    } catch { $('mskMode').textContent = 'Gagal memuat daftar masukan dari Google Sheets.'; }
+    renderMsk();
+  },
   async add(it){
+    if (this.mode === 'sheet') {
+      // text/plain agar tidak memicu preflight CORS; Apps Script membaca e.postData.contents
+      await fetch(SHEET_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({...it, usul:JSON.stringify(it.usul || {})})});
+      const {kontak, ...pub} = it; this.items.push(pub); renderMsk();
+      setTimeout(() => this.loadSheet(), 4000);
+      return;
+    }
     if (this.mode === 'db') { await this.db.collection('masukan').doc(it.id).set(it); return; }
     this.items.push(it);
     try { localStorage.setItem(LKEY, JSON.stringify(this.items)); } catch {}
@@ -735,7 +753,7 @@ $('mskForm').onsubmit = async e => {
     try { localStorage.setItem('rdtr-nama', nama); } catch {}
     $('mskDlg').hidden = true; draft = null;
     ['mLokasi','mAlasan','mKDB','mKLB','mKDH','mTB'].forEach(id => $(id).value = '');
-    toast(Store.mode === 'db' ? 'Masukan terkirim dan tersimpan di database bersama.' : 'Masukan tersimpan di browser ini. Lihat tab Masukan.');
+    toast(Store.mode !== 'local' ? 'Masukan terkirim dan tersimpan. Terima kasih.' : 'Masukan tersimpan di browser ini. Lihat tab Masukan.');
   } catch (err) { $('mErr').textContent = 'Gagal menyimpan: ' + (err && err.message || err); }
   $('mskSave').disabled = false;
 };
