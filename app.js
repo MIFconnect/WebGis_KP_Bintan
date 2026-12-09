@@ -865,6 +865,11 @@ document.addEventListener('click', e => {
   goRdtr(b.dataset.open || curId, !!b.dataset.msk);
 });
 $('homeBtn').onclick = () => showLanding(true);
+document.querySelectorAll('.dbar').forEach(d => {
+  const t = () => { const o = d.classList.toggle('open'); d.setAttribute('aria-expanded', o); };
+  d.addEventListener('click', t);
+  d.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } });
+});
 showLanding(!CATALOG.some(c => c.id === START_HASH));
 // ---------- Kartu WP di Beranda ----------
 const fmtN = (v, d = 0) => Number(v).toLocaleString('id-ID', {maximumFractionDigits:d, minimumFractionDigits:d});

@@ -295,11 +295,49 @@ input[type=checkbox],input[type=range]{accent-color:var(--brand)}
 .homeBtn:hover{background:#f3f7ff}
 @media(max-width:860px){.hero-in{grid-template-columns:1fr;padding:36px 20px 44px}.feat,.steps{grid-template-columns:1fr}.sec{padding:32px 20px 4px}}
 @media(max-width:760px){aside{background:var(--bg)}.app>header h1{font-size:15px}.app>header small{display:none}.homeBtn{padding:6px 10px}}
+
+/* ====== HP ====== */
+.homeBtn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:none}
+.homeBtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header h1 .ts{display:none}
+.htit{min-width:0}
+@media(max-width:760px){
+ .dbar{font-size:11.5px;padding:5px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;text-align:left}
+ .dbar .dmore{color:#7a5a00}
+ .dbar.open{white-space:normal}
+ .app>header{gap:8px;padding:8px 10px}
+ #menuBtn{width:40px!important;height:40px!important;flex:none}
+ .logo{width:26px;height:26px}
+ header h1 .tl{display:none}header h1 .ts{display:inline}
+ .app>header h1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .homeBtn{width:40px;height:40px;padding:0!important;justify-content:center}
+ .homeBtn .bl{display:none}
+ .ctl{right:10px;top:68px;gap:6px}
+ .ctl button{width:38px;height:38px;border-radius:10px}
+ .ctl svg{width:18px;height:18px}
+ .search{left:10px!important;right:10px!important}
+ .rlab{white-space:normal;width:150px;font-size:11px;text-align:center;line-height:1.25}
+ .land-top{padding:10px 14px;gap:10px}
+ .land-top .hbtn{padding:8px 12px!important;font-size:13px!important;white-space:nowrap}
+ .land-top small{display:none}
+ .pzbar{gap:8px}.pzt{flex:1 1 100%;order:-1}.pzbar select{flex:1}
+}
+@media(max-width:380px){.app>header .logo{display:none}}
+.pztabs button{flex:none}
+@media(max-width:760px){
+ .pzt h1{font-size:18px}.pzt small{font-size:12px}
+ .pzbox{margin:0 6px!important}
+ .pztabs button{padding:10px 9px;font-size:13px}
+ .pzf{grid-template-columns:1fr!important}
+ .mx{max-height:62vh}
+ .mx td.k,.mx th.k{min-width:160px;max-width:180px;font-size:12px}
+ .pzt2{font-size:12.5px}.pzt2 th,.pzt2 td{padding:6px 5px}
+}
 </style>
 </head>
 <body>
 <div class="land" id="landing" hidden>
- <div class="dbar"><b>DRAFT per 09 Desember 2026, bukan dokumen resmi.</b> Seluruh informasi bersumber dari materi rancangan RDTR (bahan KP2, 09 Desember 2026) dan bersifat indikatif. Ketentuan yang mengikat adalah Peraturan Bupati tentang RDTR yang telah ditetapkan.</div>
+ <div class="dbar" role="button" tabindex="0" aria-expanded="false" title="Ketuk untuk detail"><b>DRAFT per 09 Desember 2026, bukan dokumen resmi.</b> <span class="dmore">Seluruh informasi bersumber dari materi rancangan RDTR (bahan KP2, 09 Desember 2026) dan bersifat indikatif. Ketentuan yang mengikat adalah Peraturan Bupati tentang RDTR yang telah ditetapkan.</span></div>
  <div class="land-top">
   <svg width="38" height="38" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f5a86"/><rect x="5" y="5" width="10" height="9" fill="#f5c842"/><rect x="17" y="5" width="10" height="13" fill="#e4572e"/><rect x="5" y="16" width="10" height="11" fill="#7ccf6a"/><rect x="17" y="20" width="10" height="7" fill="#b07cd8"/></svg>
   <div><b>Konsultasi Publik RDTR</b><small>Kabupaten Bintan, Provinsi Kepulauan Riau</small></div>
@@ -344,7 +382,7 @@ input[type=checkbox],input[type=range]{accent-color:var(--brand)}
  
 </div>
 <div class="pzp" id="pzPage" hidden>
-<div class="dbar"><b>DRAFT per 09 Desember 2026, bukan dokumen resmi.</b> Seluruh informasi bersumber dari materi rancangan RDTR (bahan KP2, 09 Desember 2026) dan bersifat indikatif. Ketentuan yang mengikat adalah Peraturan Bupati tentang RDTR yang telah ditetapkan.</div>
+<div class="dbar" role="button" tabindex="0" aria-expanded="false" title="Ketuk untuk detail"><b>DRAFT per 09 Desember 2026, bukan dokumen resmi.</b> <span class="dmore">Seluruh informasi bersumber dari materi rancangan RDTR (bahan KP2, 09 Desember 2026) dan bersifat indikatif. Ketentuan yang mengikat adalah Peraturan Bupati tentang RDTR yang telah ditetapkan.</span></div>
  <div class="pzbar"><button class="btn" id="pzBack">← Kembali</button>
   <div class="pzt"><h1 id="pzTitle">Peraturan Zonasi</h1><small id="pzMeta"></small></div>
   <select id="pzRdtr" aria-label="Pilih RDTR" style="width:auto"></select></div>
@@ -356,13 +394,13 @@ input[type=checkbox],input[type=range]{accent-color:var(--brand)}
  </div>
 </div>
 <div class="app">
-<div class="dbar"><b>DRAFT per 09 Desember 2026, bukan dokumen resmi.</b> Seluruh informasi bersumber dari materi rancangan RDTR (bahan KP2, 09 Desember 2026) dan bersifat indikatif. Ketentuan yang mengikat adalah Peraturan Bupati tentang RDTR yang telah ditetapkan.</div>
+<div class="dbar" role="button" tabindex="0" aria-expanded="false" title="Ketuk untuk detail"><b>DRAFT per 09 Desember 2026, bukan dokumen resmi.</b> <span class="dmore">Seluruh informasi bersumber dari materi rancangan RDTR (bahan KP2, 09 Desember 2026) dan bersifat indikatif. Ketentuan yang mengikat adalah Peraturan Bupati tentang RDTR yang telah ditetapkan.</span></div>
 <header>
  <button id="menuBtn" aria-label="Buka panel layer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f5a86"/><rect x="5" y="5" width="10" height="9" fill="#f5c842"/><rect x="17" y="5" width="10" height="13" fill="#e4572e"/><rect x="5" y="16" width="10" height="11" fill="#7ccf6a"/><rect x="17" y="20" width="10" height="7" fill="#b07cd8"/></svg>
- <div><h1>Webgis Konsultasi Publik RDTR Kabupaten Bintan</h1><small>Rencana Pola Ruang, Struktur Ruang, ITBX dan Intensitas</small></div>
+ <div class="htit"><h1><span class="tl">Webgis Konsultasi Publik RDTR Kabupaten Bintan</span><span class="ts">KP RDTR Bintan</span></h1><small>Rencana Pola Ruang, Struktur Ruang, ITBX dan Intensitas</small></div>
  <span class="badge" id="dataBadge" hidden>Data unggahan</span>
- <button class="homeBtn" id="pzBtn" style="margin-left:auto">Peraturan Zonasi</button><button class="homeBtn" id="homeBtn" title="Halaman depan" style="margin-left:6px">Beranda</button>
+ <button class="homeBtn" id="pzBtn" title="Peraturan Zonasi" aria-label="Peraturan Zonasi" style="margin-left:auto"><svg viewBox="0 0 24 24"><path d="M4 4h6a2 2 0 012 2v14a2 2 0 00-2-2H4zM20 4h-6a2 2 0 00-2 2v14a2 2 0 012-2h6z"/></svg><span class="bl">Peraturan Zonasi</span></button><button class="homeBtn" id="homeBtn" title="Halaman depan" aria-label="Beranda" style="margin-left:6px"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M6 9v11h12V9"/></svg><span class="bl">Beranda</span></button>
 </header>
 <main>
 <aside id="side">
