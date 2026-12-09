@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Webgis Konsultasi Publik RDTR Kabupaten Bintan</title>
+<meta name="claude:search" content="WebGIS interaktif Rencana Detail Tata Ruang (RDTR) Kabupaten Bintan, WP Tanjung Uban dan Tembeling Tanjung: peta zonasi pola ruang berwarna per subzona dengan panel layer, intensitas pemanfaatan ruang dan matriks kegiatan ITBX. Pengguna mengklik zona untuk melihat atribut, mencari koordinat, mengukur jarak dan luas, mengganti basemap, dan memuat GeoJSON atau shapefile sendiri. Ada pemilih RDTR per wilayah perencanaan dan formulir masukan publik untuk usulan perubahan zona atau intensitas. Mirip portal peta tata ruang pemerintah daerah.">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: tenang dan teknis, seperti alat kerja kantor tata ruang.
+   IDEA: lembar peta zonasi resmi: peta berwarna penuh dengan legenda dan tabel atribut di samping.
+   PICTURE: peta pola ruang itu sendiri, memenuhi layar.
+   COLOUR and TYPE: tinta biru tua #16324f, kertas putih, aksen koral #e4572e; Plus Jakarta Sans.
+   LAYOUT: bar judul tipis, panel layer kiri 340px, peta sisanya; laci di layar sempit. */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef2f6,#0e1620);--card:light-dark(#ffffff,#16212e);--ink:light-dark(#16324f,#e3ecf5);
+--mute:light-dark(#5b6b7d,#9fb0c2);--line:light-dark(#d6dee7,#2a3a4c);--brand:light-dark(#16324f,#7fb3e6);
+--brandInk:light-dark(#ffffff,#0e1620);--accent:#e4572e;--soft:light-dark(#e8eef5,#1d2b3a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+.app{display:grid;grid-template-rows:auto 1fr;height:100vh;height:100dvh}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.logo{width:30px;height:30px;flex:none}
+header h1{font-size:17px;margin:0;font-weight:700;line-height:1.1}
+header small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.badge{margin-left:auto;font-size:13px;padding:4px 10px;border-radius:99px;background:#fde8e1;color:#9a2f10;font-weight:600;white-space:nowrap}
+#menuBtn{display:none}
+main{display:grid;grid-template-columns:340px 1fr;min-height:0}
+aside{background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.wp{padding:12px 16px 6px;border-bottom:1px solid var(--line);display:grid;gap:4px;background:var(--soft)}
+.wp label{font-size:13px;font-weight:700;margin-top:4px}
+.wp .note{margin:4px 0 0}
+.rlab{background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:700;font-size:12px;box-shadow:none}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--brand)}
+.tabs button{border:0;background:none;color:var(--brandInk);padding:13px 2px;font-size:14px;font-weight:600;cursor:pointer;opacity:.75}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);opacity:1}
+.pane{overflow:auto;padding:14px 16px 24px;flex:1}
+.pane[hidden]{display:none}
+h2{font-size:14px;margin:18px 0 8px;font-weight:700}
+h2:first-child{margin-top:4px}
+.lyr{border-bottom:1px solid var(--line);padding:10px 0}
+.lyr label{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600;min-height:32px}
+.lyr .sub{margin-left:28px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--brand);flex:none}
+input[type=range]{width:100%;accent-color:var(--brand);margin:4px 0 0}
+.op{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);margin-left:30px}
+.op span{width:38px;text-align:right}
+.legend{display:grid;gap:2px;margin:6px 0 0}
+.lg{display:flex;align-items:center;gap:8px;font-size:13px;padding:4px 6px;border-radius:6px;cursor:pointer;border:0;background:none;text-align:left;width:100%}
+.lg:hover{background:var(--soft)}
+.lg.off{opacity:.35;text-decoration:line-through}
+.sw{width:22px;height:14px;border-radius:3px;flex:none;border:1px solid rgba(0,0,0,.25)}
+.lg b{width:52px;flex:none}
+.lg em{font-style:normal;color:var(--mute);margin-left:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.btn.pri{background:var(--brand);color:var(--brandInk);border-color:var(--brand)}
+.btn:focus-visible,.tabs button:focus-visible,.ctl button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.note{font-size:13px;color:var(--mute);margin:6px 0}
+select,.txt{width:100%;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--card);font-size:16px}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:14px;text-align:center;font-size:13px;color:var(--mute)}
+.drop.on{border-color:var(--accent);background:var(--soft)}
+.acts{display:grid;gap:2px;max-height:300px;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:8px;padding:4px}
+.acts button{border:0;background:none;text-align:left;padding:8px 10px;border-radius:6px;cursor:pointer}
+.acts button[aria-pressed=true]{background:var(--brand);color:var(--brandInk)}
+.acts button:hover:not([aria-pressed=true]){background:var(--soft)}
+.mapwrap{position:relative;min-height:0}
+#map{position:absolute;inset:0;background:light-dark(#f4f1ea,#1a232d)}
+#map.blank{background-color:light-dark(#f6f4ef,#18212b);background-image:linear-gradient(light-dark(#e7e3da,#222e3a) 1px,transparent 1px),linear-gradient(90deg,light-dark(#e7e3da,#222e3a) 1px,transparent 1px);background-size:40px 40px}
+.search{position:absolute;top:12px;left:12px;right:70px;max-width:460px;z-index:500}
+.search form{display:flex;background:var(--card);border-radius:99px;box-shadow:0 2px 10px rgba(0,0,0,.18);overflow:hidden}
+.search input{flex:1;border:0;padding:11px 16px;background:none;font-size:16px;outline:none}
+.search button{border:0;background:var(--brand);color:var(--brandInk);padding:0 16px;cursor:pointer;font-weight:600}
+.results{background:var(--card);margin-top:6px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.18);max-height:260px;overflow:auto}
+.results button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 14px;cursor:pointer;border-bottom:1px solid var(--line)}
+.results button:hover{background:var(--soft)}
+.ctl{position:absolute;right:12px;top:12px;z-index:500;display:flex;flex-direction:column;gap:8px}
+.ctl button{width:44px;height:44px;border-radius:10px;border:0;background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer;display:grid;place-items:center}
+.ctl button[aria-pressed=true]{background:var(--brand);color:var(--brandInk)}
+.ctl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bm{position:absolute;right:64px;top:12px;z-index:600;background:var(--card);border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.2);padding:8px;display:grid;gap:4px;width:200px}
+.bm button{border:0;background:none;text-align:left;padding:9px 10px;border-radius:8px;cursor:pointer}
+.bm button[aria-pressed=true]{background:var(--soft);font-weight:700}
+.coord{position:absolute;left:12px;bottom:22px;z-index:500;background:var(--card);border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.18);display:flex;font-size:13px}
+.coord div{padding:7px 14px}.coord div+div{border-left:1px solid var(--line)}
+.coord small{display:block;color:var(--mute);font-size:12px}
+.coord b{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.info{position:absolute;top:66px;right:66px;z-index:550;width:min(380px,calc(100% - 90px));background:var(--card);border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.25);display:flex;flex-direction:column;max-height:calc(100% - 140px);overflow:hidden}
+.info header{background:var(--brand);color:var(--brandInk);border:0;padding:10px 8px 10px 16px}
+.info h3{margin:0;font-size:15px;flex:1}
+.info header button{border:0;background:none;color:inherit;width:36px;height:36px;font-size:22px;cursor:pointer;border-radius:8px}
+.itabs{display:flex;border-bottom:1px solid var(--line)}
+.itabs button{flex:1;border:0;background:none;padding:9px;cursor:pointer;font-weight:600;color:var(--mute);border-bottom:3px solid transparent}
+.itabs button[aria-selected=true]{color:var(--ink);border-color:var(--accent)}
+.ibody{overflow:auto;padding:6px 16px 14px}
+.ibody dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:0 14px}
+.ibody dt{font-weight:700;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.ibody dd{margin:0;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.itbx{display:inline-grid;place-items:center;width:24px;height:22px;border-radius:5px;font-weight:700;font-size:12px;color:#fff;flex:none}
+.I{background:#2e8b57}.T{background:#d4a017}.B{background:#e07b24}.X{background:#c0392b}.N{background:#8a96a3}
+.krow{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.mbar{position:absolute;left:50%;transform:translateX(-50%);bottom:22px;z-index:560;background:var(--card);border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.25);padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;font-size:14px;max-width:calc(100% - 24px);flex-wrap:wrap}
+.mbar b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.toast{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);z-index:700;background:#16324f;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;max-width:min(520px,calc(100% - 24px));box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.zlab{background:none;border:0;font:600 10px "Plus Jakarta Sans",sans-serif;color:#1f2937;text-shadow:0 0 2px #fff,0 0 2px #fff;white-space:nowrap;pointer-events:none;transform:translate(-50%,-50%);width:auto!important;height:auto!important}
+.pt{border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.leaflet-container{font-family:inherit}
+.leaflet-tooltip.mt{font-weight:700;font-size:13px}
+.mitem{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;margin-top:8px;cursor:pointer}
+.mitem:hover{border-color:var(--brand)}
+.mitem b{display:block}.mitem small{color:var(--mute);font-size:13px;display:block}
+.mtag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;color:#fff;margin-right:6px}
+.mz{background:#e4572e}.mi{background:#2b6cb0}.ml{background:#6b7280}
+.ifoot{padding:10px 16px;border-top:1px solid var(--line)}
+.ifoot .btn{width:100%}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+textarea.txt{min-height:90px;resize:vertical;font-size:16px;font-family:inherit}
+.cur{font-size:13px;color:var(--mute);font-weight:500}
+.loc{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:6px}
+table.tb{border-collapse:collapse;width:100%;font-size:14px}table.tb th,table.tb td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}table.tb td+td,table.tb th+th{text-align:right}
+.acts small{font-variant-numeric:tabular-nums}
+.err{color:#b42318;font-size:13px;font-weight:600}
+.dlg{position:fixed;inset:0;background:rgba(10,20,30,.45);z-index:2000;display:grid;place-items:center;padding:16px}
+.dlg>div{background:var(--card);border-radius:14px;padding:20px;width:min(460px,100%);max-height:90vh;overflow:auto}
+.dlg h3{margin:0 0 4px}
+.dlg label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.fs .app{grid-template-rows:0 1fr}.fs header:first-child{display:none}.fs main{grid-template-columns:0 1fr}.fs aside{display:none}
+@media(max-width:760px){
+ #menuBtn{display:grid;width:44px;height:44px;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
+ .badge{display:none}
+ main{grid-template-columns:1fr}
+ aside{position:absolute;z-index:1000;top:0;bottom:0;left:0;width:min(340px,88vw);transform:translateX(-102%);transition:transform .2s;box-shadow:4px 0 20px rgba(0,0,0,.25)}
+ aside.open{transform:none}
+ main{position:relative}
+ .info{right:12px;left:12px;width:auto;top:auto;bottom:82px;max-height:45%}
+ .coord{bottom:22px}.coord div{padding:6px 10px}
+}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}
+.blk-lbl span{display:inline-block;transform:translate(-50%,-50%);font:700 11px/1.3 inherit;font-family:inherit;color:#0b1f33;background:rgba(255,255,255,.88);border:1px solid #16324f;padding:1px 6px;border-radius:4px;white-space:nowrap;pointer-events:none}
+.lowzoom .blk-lbl{display:none}
+.leaflet-pane > svg{pointer-events:none}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <button id="menuBtn" aria-label="Buka panel layer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+ <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#16324f"/><rect x="5" y="5" width="10" height="9" fill="#f5c842"/><rect x="17" y="5" width="10" height="13" fill="#e4572e"/><rect x="5" y="16" width="10" height="11" fill="#7ccf6a"/><rect x="17" y="20" width="10" height="7" fill="#b07cd8"/></svg>
+ <div><h1>Webgis Konsultasi Publik RDTR Kabupaten Bintan</h1><small>Rencana Pola Ruang, Struktur Ruang, ITBX dan Intensitas</small></div>
+ <span class="badge" id="dataBadge" hidden>Data unggahan</span>
+</header>
+<main>
+<aside id="side">
+ <div class="wp">
+  <label for="rdtrSel">Pilih RDTR</label>
+  <select id="rdtrSel"></select>
+  <label for="swpSel">Sub-wilayah perencanaan (SWP)</label>
+  <select id="swpSel"></select>
+  <p class="note" id="wpInfo"></p>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"><button class="btn" id="allBtn">Lihat semua RDTR</button><button class="btn" id="lampBtn">Lampiran</button></div>
+ </div>
+ <div class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-tab="data">Data</button>
+  <button role="tab" aria-selected="false" data-tab="int">Intensitas</button>
+  <button role="tab" aria-selected="false" data-tab="keg">Kegiatan</button>
+  <button role="tab" aria-selected="false" data-tab="msk">Masukan</button>
+ </div>
+ <div class="pane" id="pane-data">
+  <div id="layerList"></div>
+  <h2>Legenda pola ruang</h2>
+  <p class="note">Klik kelas untuk menampilkan atau menyembunyikannya.</p>
+  <div class="legend" id="legend"></div>
+  <h2>Muat data RDTR Anda</h2>
+  <div class="drop" id="drop">Seret file ke sini, atau<br><label class="btn" style="margin-top:8px">Pilih file<input type="file" id="file" accept=".geojson,.json,.zip" hidden></label><br><span style="display:block;margin-top:8px">GeoJSON (.geojson/.json) atau Shapefile dalam .zip (EPSG:4326 atau berisi .prj)</span></div>
+  <p class="note" id="loadMsg"></p>
+   </div>
+ <div class="pane" id="pane-int" hidden>
+  <h2>Intensitas pemanfaatan ruang</h2>
+  <p class="note">Peta diwarnai menurut parameter yang dipilih. Klik zona untuk melihat nilainya.</p>
+  <select id="intSel">
+   <option value="">Matikan (tampilkan pola ruang)</option>
+   <option value="KDB">KDB, Koefisien Dasar Bangunan (%)</option>
+   <option value="KLB">KLB, Koefisien Lantai Bangunan</option>
+   <option value="KDH">KDH, Koefisien Dasar Hijau (%)</option>
+   <option value="TINGGI">Ketinggian bangunan maks. (lantai)</option>
+  </select>
+  <div class="legend" id="intLegend" style="margin-top:12px"></div>
+ </div>
+ <div class="pane" id="pane-keg" hidden>
+  <h2>Ketentuan kegiatan (ITBX)</h2>
+  <p class="note">Pilih kegiatan untuk melihat zona mana yang mengizinkannya.</p>
+  <input class="txt" id="kegQ" placeholder="Cari kegiatan, mis. minimarket" aria-label="Cari kegiatan">
+  <p class="note" id="kegN"></p>
+  <div class="acts" id="acts"></div>
+  <div class="legend" id="kegLegend" style="margin-top:12px"></div>
+  <p class="note">Sumber: Tabel ITBX lampiran RDTR. Kode T dan B pada sel menunjukkan ketentuan terbatas/bersyarat; keterangannya muncul saat kegiatan dipilih.</p>
+ </div>
+ <div class="pane" id="pane-msk" hidden>
+  <h2>Masukan publik</h2>
+  <p class="note">Usulkan perubahan zona/subzona atau ketentuan intensitas pada lokasi tertentu. Klik tombol di bawah, lalu klik lokasinya di peta.</p>
+  <button class="btn pri" id="mskNew" style="width:100%">Beri masukan baru</button>
+  <p class="note" id="mskMode"></p>
+  <label class="note" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="mskAll"> Tampilkan masukan dari semua RDTR</label>
+  <div id="mskList"></div>
+  <div class="row" style="justify-content:flex-start"><button class="btn" id="mskCsv">Salin CSV</button><button class="btn" id="mskGeo" hidden>Unduh GeoJSON</button></div>
+ </div>
+</aside>
+<div class="mapwrap" id="mapwrap">
+ <div id="map" aria-label="Peta RDTR"></div>
+ <div class="search">
+  <form id="sForm"><input id="sInp" placeholder="Cari koordinat (1.08, 104.27) atau kode blok/subzona" aria-label="Cari"><button>Cari</button></form>
+  <div class="results" id="sRes" hidden></div>
+ </div>
+ <div class="ctl">
+  <button id="zIn" title="Perbesar" aria-label="Perbesar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button id="zOut" title="Perkecil" aria-label="Perkecil"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  <button id="home" title="Tampilan awal" aria-label="Tampilan awal"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M6 9v11h12V9"/></svg></button>
+  <button id="bmBtn" title="Basemap" aria-label="Pilih basemap" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/></svg></button>
+  <button id="mLine" title="Ukur jarak" aria-label="Ukur jarak" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l2 2M13 7l2 2"/></svg></button>
+  <button id="mArea" title="Ukur luas" aria-label="Ukur luas" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 7l6-3 10 4-2 11-12 1z"/></svg></button>
+  <button id="fsBtn" title="Layar penuh" aria-label="Layar penuh" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+ </div>
+ <div class="bm" id="bmPanel" hidden></div>
+ <div class="coord"><div><small>Latitude</small><b id="cLat">-</b></div><div><small>Longitude</small><b id="cLon">-</b></div></div>
+ <div class="info" id="info" hidden>
+  <header><h3 id="iTitle">Rencana Pola Ruang RDTR</h3><button id="iClose" aria-label="Tutup">×</button></header>
+  <div class="itabs" role="tablist"><button data-it="a" aria-selected="true">Atribut</button><button data-it="i" aria-selected="false">Intensitas</button><button data-it="k" aria-selected="false">Kegiatan</button></div>
+  <div class="ibody" id="iBody"></div>
+  <div class="ifoot"><button class="btn pri" id="iMsk">Beri masukan untuk lokasi ini</button></div>
+ </div>
+ <div class="mbar" id="mbar" hidden><span id="mTxt"></span><button class="btn" id="mDone">Selesai</button><button class="btn" id="mClear">Hapus</button></div>
+ <div class="toast" id="toast" hidden></div>
+</div>
+</main>
+</div>
+<div class="dlg" id="mskDlg" hidden><div>
+ <form id="mskForm" novalidate>
+ <h3>Formulir masukan RDTR</h3>
+ <div class="loc" id="mskLoc"></div>
+ <button type="button" class="btn" id="mskRepick" style="margin-top:8px">Pilih ulang lokasi di peta</button>
+ <label for="mNama">Nama lengkap *</label><input class="txt" id="mNama" autocomplete="name" required>
+ <label for="mKontak">Instansi / kontak (opsional)</label><input class="txt" id="mKontak" placeholder="Nomor HP, email, atau instansi">
+ <p class="note">Nama, kontak, dan isi masukan disimpan dan bisa dilihat pengguna lain peta ini.</p>
+ <label for="mLokasi">Nama lokasi / alamat</label><input class="txt" id="mLokasi" placeholder="Contoh: Jl. Raya Contoh No. 12, RT 03/RW 05">
+ <label for="mJenis">Jenis masukan *</label>
+ <select id="mJenis"><option value="zona">Perubahan zona / subzona</option><option value="intensitas">Perubahan ketentuan intensitas</option><option value="lain">Lainnya</option></select>
+ <div id="fZona"><label for="mSzn">Subzona yang diusulkan <span class="cur" id="curSzn"></span></label><select id="mSzn"></select></div>
+ <div id="fInt" hidden>
+  <label>Ketentuan intensitas yang diusulkan <span class="cur">(kosongkan jika tidak diubah)</span></label>
+  <div class="grid2">
+   <div><label for="mKDB">KDB (%) <span class="cur" id="cKDB"></span></label><input class="txt" id="mKDB" type="number" min="0" max="100" step="1" inputmode="decimal"></div>
+   <div><label for="mKLB">KLB <span class="cur" id="cKLB"></span></label><input class="txt" id="mKLB" type="number" min="0" step="0.1" inputmode="decimal"></div>
+   <div><label for="mKDH">KDH (%) <span class="cur" id="cKDH"></span></label><input class="txt" id="mKDH" type="number" min="0" max="100" step="1" inputmode="decimal"></div>
+   <div><label for="mTB">Ketinggian (lantai) <span class="cur" id="cTB"></span></label><input class="txt" id="mTB" type="number" min="0" step="1" inputmode="numeric"></div>
+  </div>
+ </div>
+ <label for="mAlasan">Alasan / keterangan *</label><textarea class="txt" id="mAlasan" placeholder="Jelaskan kondisi eksisting dan alasan usulan"></textarea>
+ <p class="err" id="mErr"></p>
+ <div class="row"><button type="button" class="btn" id="mskCancel">Batal</button><button class="btn pri" id="mskSave">Kirim masukan</button></div>
+ </form>
+</div></div>
+<div class="dlg" id="lampDlg" hidden><div style="width:min(900px,100%)">
+ <div style="display:flex;align-items:center;gap:8px"><h3 style="flex:1">Lampiran RDTR</h3><button class="btn" id="lampClose">Tutup</button></div>
+ <div id="lampBody"></div>
+</div></div>
+<div class="dlg" id="mapDlg" hidden><div>
+ <h3>Cocokkan kolom atribut</h3>
+ <p class="note" id="mapDlgN"></p>
+ <div id="mapFields"></div>
+ <div class="row"><button class="btn" id="mapCancel">Batal</button><button class="btn pri" id="mapOk">Tampilkan di peta</button></div>
+</div></div>
+<script src="vendor/leaflet.js"></script>
+<script src="data/catalog.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
