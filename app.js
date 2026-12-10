@@ -324,7 +324,7 @@ $('acts').addEventListener('click', e => {
   const cnt = {I:0,T:0,B:0,X:0,N:0};
   pola.features.forEach(f => cnt[itbxOf(code(f), kegIdx)]++);
   $('kegLegend').innerHTML = `<p class="note" style="margin:0 0 4px"><b>${esc(IT.rows[kegIdx][1])}</b> (KBLI ${esc(IT.rows[kegIdx][0])})</p>` + Object.keys(cnt).map(k => `<div class="lg"><span class="itbx ${k}">${k === 'N' ? '–' : k}</span>${ITBX_NAMES[k]}<em>${cnt[k]} zona</em></div>`).join('')
-    + `<details style="margin-top:8px"><summary class="note" style="cursor:pointer">Ketentuan per subzona</summary><dl>${IT.cols.map((c, j) => `<dt>${esc(c)}</dt><dd><span class="itbx ${itbxCat(IT.vals[kegIdx][j])}" style="width:auto;padding:0 6px">${esc(IT.vals[kegIdx][j])}</span></dd>`).join('')}</dl>${legendHtml(IT.vals[kegIdx])}</details>`;
+    + `<details style="margin-top:8px"><summary class="note" style="cursor:pointer">Ketentuan per subzona</summary><dl>${(NM => IT.cols.map((c, j) => `<dt>${esc(c)}${NM[c] ? `<br><small style="font-weight:500;color:var(--mute)">${esc(NM[c])}</small>` : ''}</dt><dd><span class="itbx ${itbxCat(IT.vals[kegIdx][j])}" style="width:auto;padding:0 6px">${esc(IT.vals[kegIdx][j])}</span></dd>`).join(''))(szName())}</dl>${legendHtml(IT.vals[kegIdx])}</details>`;
 });
 
 // ---------- Info zona ----------
@@ -958,7 +958,8 @@ const KBLI_CAT = [['A','01','03','Pertanian, Kehutanan dan Perikanan'],['B','05'
 const SINONIM = {warung:['eceran','rumah makan','warung'], toko:['eceran'], bengkel:['reparasi','perawatan'], kos:['pondok','akomodasi','kos'], kost:['pondok','akomodasi'], kafe:['minuman','kafe'], cafe:['minuman'], restoran:['restoran','rumah makan'], laundry:['pencucian','binatu'], salon:['pangkas','kecantikan'], apotek:['farmasi','apotek'], klinik:['klinik','praktik'], sekolah:['pendidikan'], hotel:['hotel'], gudang:['pergudangan']};
 const kbliCat = k => { const g = String(k).slice(0, 2); const c = KBLI_CAT.find(x => g >= x[1] && g <= x[2]); return c ? c[0] : '?'; };
 let pzTab = 'itbx', pzLimit = 300, pzF = {pzQ:'', pzCat:'', pzSz:'', pzSt:''};
-function szName(){ const m = {}; pola.features.forEach(f => { const k = code(f); if (k && !m[k]) m[k] = val(f, 'namszn') || ''; }); return m; }
+const SZ_FALLBACK = {'PL-3':'Instalasi Pengolahan Air Minum (IPAM)','PL-4':'Instalasi Pengolahan Air Limbah (IPAL)','PL-6':'Pergudangan','RTH-8':'Jalur Hijau'};
+function szName(){ const m = {...SZ_FALLBACK}; pola.features.forEach(f => { const k = code(f), n = val(f, 'namszn'); if (k && n && (!m[k] || m[k] === SZ_FALLBACK[k])) m[k] = n; }); return m; }
 function codeTip(v){ if (!v || v === '-') return 'Tidak ada ketentuan'; if (v === 'I') return 'Diizinkan'; if (v === 'X') return 'Tidak diizinkan';
   return v.split(',').map(t => t.trim()).map(t => `${t}: ${(IT && IT.legend && IT.legend[t]) || (t[0] === 'B' ? 'Bersyarat' : 'Terbatas')}`).join('\n'); }
 async function openPZ(id){
@@ -979,7 +980,7 @@ function renderPZ(){
     if (!$('pzQ')) {
       B.innerHTML = `<div class="pzf"><div><label for="pzQ">Cari kegiatan / KBLI</label><input class="txt" id="pzQ" placeholder="mis. warung, 47111, bengkel"></div>
        <div><label for="pzCat">Kategori KBLI</label><select id="pzCat"><option value="">Semua kategori</option>${KBLI_CAT.map(c => `<option value="${c[0]}">${c[0]} · ${esc(c[3])}</option>`).join('')}</select></div>
-       <div><label for="pzSz">Sub-zona acuan filter</label><select id="pzSz"><option value="">–</option>${IT.cols.map(k => `<option>${esc(k)}</option>`).join('')}</select></div>
+       <div><label for="pzSz">Sub-zona acuan filter</label><select id="pzSz"><option value="">–</option>${IT.cols.map(k => `<option value="${esc(k)}">${esc(k)}${nm[k] ? ' – ' + esc(nm[k]) : ''}</option>`).join('')}</select></div>
        <div><label for="pzSt">Status pada sub-zona acuan</label><select id="pzSt"><option value="">Semua</option><option value="I">Diizinkan (I)</option><option value="T">Terbatas (T)</option><option value="B">Bersyarat (B)</option><option value="X">Tidak diizinkan (X)</option></select></div></div>
        <div class="pzleg"><span><span class="c cI">I</span>Diizinkan</span><span><span class="c cT">T1</span>Terbatas</span><span><span class="c cB">B1</span>Bersyarat</span><span><span class="c cX">X</span>Tidak diizinkan</span><span class="note" style="margin:0">· Arahkan kursor ke sel untuk keterangan kode. Klik nama sub-zona untuk menjadikannya acuan.</span></div>
        <p class="note" id="pzN"></p><div class="mx" id="pzMx"></div>`;
@@ -1023,7 +1024,8 @@ function drawMx(){
     idx.push(i);
   });
   $('pzN').textContent = `${fmtN(idx.length)} kegiatan ditampilkan${idx.length > pzLimit ? ` (${pzLimit} pertama)` : ''}.`;
-  const head = `<tr><th class="k">Kegiatan (KBLI 2025)</th>${IT.cols.map((k, j) => `<th class="v${j === j0 ? ' hl' : ''}" data-szc="${esc(k)}" style="cursor:pointer" title="${esc(k)}">${esc(k)}<span class="sw" style="background:${colorOf(k)}"></span></th>`).join('')}</tr>`;
+  const NM = szName();
+  const head = `<tr><th class="k">Kegiatan (KBLI 2025)</th>${IT.cols.map((k, j) => `<th class="v${j === j0 ? ' hl' : ''}" data-szc="${esc(k)}" style="cursor:pointer" title="${esc(k + (NM[k] ? ' – ' + NM[k] : ''))}">${esc(k)}<span class="sw" style="background:${colorOf(k)}"></span></th>`).join('')}</tr>`;
   const body = idx.slice(0, pzLimit).map(i => { const r = IT.rows[i];
     return `<tr><td class="k"><small>${esc(r[0])}</small>${esc(r[1])}</td>${IT.vals[i].map((v, j) => `<td class="c${itbxCat(v)}${j === j0 ? ' hl' : ''}" title="${esc(IT.cols[j] + ' · ' + codeTip(v))}">${esc(v || '-')}</td>`).join('')}</tr>`; }).join('');
   $('pzMx').innerHTML = `<table><thead>${head}</thead><tbody>${body}</tbody></table>` + (idx.length > pzLimit ? `<button class="btn more" id="pzMore">Tampilkan ${fmtN(Math.min(300, idx.length - pzLimit))} kegiatan lagi</button>` : '');
